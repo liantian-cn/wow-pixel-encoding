@@ -66,6 +66,14 @@ description: 将 WoW 内置属性通过 Lua 显示为色块、进度条或图标
 | 物品冷却与可用就绪状态 | [冷却](wow-pixel-item-cooldown/wow-pixel-item-cooldown.lua)、[按槽位](wow-pixel-item-usable-ready-slot/wow-pixel-item-usable-ready-slot.lua)、[按物品 ID](wow-pixel-item-usable-ready-id/wow-pixel-item-usable-ready-id.lua) |
 | 辅助战斗图标 | [辅助战斗图标](wow-pixel-assisted-combat-icon/wow-pixel-assisted-combat-icon.lua) |
 
+### 单位状态（每个插件显示一个可切换单位）
+
+| 想观察的属性 | 业务 Lua | 单位 |
+| --- | --- | --- |
+| 是否存活、是否处于战斗中 | [存活](wow-pixel-unit-alive/wow-pixel-unit-alive.lua)、[战斗状态](wow-pixel-unit-combat/wow-pixel-unit-combat.lua) | 默认玩家，可切目标或焦点 |
+| 单位是否存在 | [存在性](wow-pixel-unit-exists/wow-pixel-unit-exists.lua) | 默认目标，可切焦点 |
+| 玩家与单位的关系 | [可协助](wow-pixel-unit-can-assist/wow-pixel-unit-can-assist.lua)、[可攻击](wow-pixel-unit-can-attack/wow-pixel-unit-can-attack.lua)、[敌对](wow-pixel-unit-enemy/wow-pixel-unit-enemy.lua) | 默认目标，可切焦点；三者独立判断 |
+
 ### 输入与玩家状态
 
 | 想观察的属性 | 业务 Lua |

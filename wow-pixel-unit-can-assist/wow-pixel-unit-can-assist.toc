@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]unit-can-assist
+## Notes: 单位是否可协助
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelUnitCanAssistDB
+
+PixelFrame.lua
+wow-pixel-unit-can-assist.lua

@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]unit-combat
+## Notes: 单位战斗状态
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelUnitCombatDB
+
+PixelFrame.lua
+wow-pixel-unit-combat.lua

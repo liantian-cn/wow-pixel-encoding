@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]unit-enemy
+## Notes: 单位是否敌对
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelUnitEnemyDB
+
+PixelFrame.lua
+wow-pixel-unit-enemy.lua

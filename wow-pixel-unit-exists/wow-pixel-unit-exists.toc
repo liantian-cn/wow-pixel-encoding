@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]unit-exists
+## Notes: 单位是否存在
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelUnitExistsDB
+
+PixelFrame.lua
+wow-pixel-unit-exists.lua
