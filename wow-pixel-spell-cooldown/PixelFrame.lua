@@ -43,6 +43,6 @@ function ns.CreatePixelFrame(n, title)
 
     local swatch = display:CreateTexture(nil, "ARTWORK")
     swatch:SetPoint("CENTER")
-    swatch:SetSize(8 * n, 8 * n)
+    swatch:SetSize(4 * n, 4 * n)
     return frame, settings, swatch
 end

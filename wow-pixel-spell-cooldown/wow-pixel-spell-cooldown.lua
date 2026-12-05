@@ -1,5 +1,5 @@
 local _, ns = ...
-local N = 8
+local N = 16
 local TITLE = "技能冷却显示"
 local _, settings, swatch = ns.CreatePixelFrame(N, TITLE)
 swatch:SetColorTexture(0.5, 0.5, 0.5, 1)
