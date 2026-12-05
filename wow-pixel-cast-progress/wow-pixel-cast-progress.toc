@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]cast-progress
+## Notes: 施法与引导进度展示
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelCastProgressDB
+
+PixelFrame.lua
+wow-pixel-cast-progress.lua

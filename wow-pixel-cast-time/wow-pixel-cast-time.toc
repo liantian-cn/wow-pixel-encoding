@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]cast-time
+## Notes: 施法与引导时间展示
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelCastTimeDB
+
+PixelFrame.lua
+wow-pixel-cast-time.lua

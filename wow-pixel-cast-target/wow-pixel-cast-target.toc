@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]cast-target
+## Notes: 玩家施法目标短时记录
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelCastTargetDB
+
+PixelFrame.lua
+wow-pixel-cast-target.lua
