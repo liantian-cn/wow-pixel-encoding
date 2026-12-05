@@ -19,7 +19,10 @@ for index, kind in ipairs(types) do
     label:SetText(kind)
     check:SetScript('OnClick', function(self)
         dispelTypes[kind] = self:GetChecked() == true
-        if container then container:UpdateAllAuras() end
+        if container then
+            container:SetAuraSlotCandidateFilters('aura', { includeDispelTypes = dispelTypes })
+            container:UpdateAllAuras()
+        end
     end)
 end
 local function update()

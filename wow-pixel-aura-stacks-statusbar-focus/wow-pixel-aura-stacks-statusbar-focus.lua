@@ -12,6 +12,12 @@ background:SetAllPoints()
 background:SetColorTexture(0, 0, 0, 1)
 local unit = "focus"
 local container
+local auraSlot, applicationBar
+local function filters()
+    local ids = {}
+    for _, id in ipairs(DB.spellIDs) do ids[id] = true end
+    return { includeSpellIDs = ids }
+end
 local function label(y, text)
     local item = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     item:SetPoint("TOPLEFT", 4, y)
@@ -42,23 +48,22 @@ button:SetText("设置整组")
 
 local function refresh()
     if not container then return end
-    container:SetShown(UnitExists(unit) and not UnitCanAssist("player", unit, true, true))
+    container:SetShown(#DB.spellIDs > 0 and UnitExists(unit) and not UnitCanAssist("player", unit, true, true))
     container:UpdateAllAuras()
 end
-local function rebuild()
-    if container then container:Hide(); container:SetParent(nil) end
+local function initialize()
+
     container = CreateFrame("AuraContainer", nil, canvas, "CustomAuraContainerTemplate")
     container:SetAllPoints(canvas)
     container:SetFrameLevel(canvas:GetFrameLevel() + 1)
     container:SetUnit(unit)
-    local ids = {}
-    for _, id in ipairs(DB.spellIDs) do ids[id] = true end
     container:AddAuraSlot("aura", "HARMFUL|PLAYER", {
-        candidateFilters = { includeSpellIDs = ids },
+        candidateFilters = filters(),
         initializeFrame = function(slot)
             slot:SetAllPoints(container)
             slot:SetFrameLevel(container:GetFrameLevel() + 1)
             local bar = CreateFrame("StatusBar", nil, slot)
+            auraSlot, applicationBar = slot, bar
             bar:SetAllPoints(slot)
             bar:SetFrameLevel(slot:GetFrameLevel() + 1)
             bar:SetOrientation("HORIZONTAL")
@@ -93,7 +98,13 @@ local function apply()
     DB.maxApplications = max
     hint:SetText("多个 ID 属于同一槽，不累加。")
     input:ClearFocus()
-    rebuild()
+    if container then
+        container:SetAuraSlotCandidateFilters("aura", filters())
+        if auraSlot and applicationBar then
+            auraSlot:SetApplicationBar(applicationBar, { maxApplications = DB.maxApplications })
+        end
+        refresh()
+    end
 end
 button:SetScript("OnClick", apply)
 input:SetScript("OnEnterPressed", apply)
@@ -109,5 +120,5 @@ C_Timer.After(0, function()
     if not C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer") then
         error("未能加载 Blizzard_AuraContainer，无法绑定光环层数")
     end
-    rebuild()
+    initialize()
 end)
