@@ -18,12 +18,23 @@ function ns.CreatePixelFrame(title)
 
     local header = CreateFrame("Frame", nil, frame)
     header:SetPoint("TOPLEFT")
-    header:SetSize(20 * N, 2 * N)
+    header:SetSize(18 * N, 2 * N)
     background(header, 0.13, 0.21, 0.29)
     header:EnableMouse(true)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart", function() frame:StartMoving() end)
     header:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
+
+    local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+    close:ClearAllPoints()
+    close:SetPoint("TOPLEFT", header, "TOPRIGHT")
+    close:SetSize(2 * N, 2 * N)
+    close:SetScript("OnClick", function()
+        C_AddOns.DisableAddOn(addonName, (UnitName("player")))
+        C_AddOns.SaveAddOns()
+        frame:UnregisterAllEvents()
+        frame:Hide()
+    end)
 
     -- 各占一行，避免长插件名挤占主标题。
     for index, text in ipairs({title, "（" .. addonName .. "）"}) do
