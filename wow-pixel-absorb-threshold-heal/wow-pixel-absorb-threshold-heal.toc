@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]absorb-threshold-heal
+## Notes: 治疗吸收阈值
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelAbsorbThresholdHealDB
+
+PixelFrame.lua
+wow-pixel-absorb-threshold-heal.lua
