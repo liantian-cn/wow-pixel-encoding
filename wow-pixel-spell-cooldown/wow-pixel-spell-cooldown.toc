@@ -4,6 +4,8 @@
 ## Author: liantian-cn
 ## Version: 1.0.0
 ## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpellCooldownDB
 
 PixelFrame.lua
 wow-pixel-spell-cooldown.lua

@@ -1,5 +1,12 @@
 local _, ns = ...
 local TITLE = "技能冷却显示"
+local DB_KEY = "wow-pixel-spell-cooldown-db"
+-- TOC 先加载角色存档；仅在首次使用时创建默认设置。
+if WowPixelSpellCooldownDB == nil then WowPixelSpellCooldownDB = {} end
+if WowPixelSpellCooldownDB[DB_KEY] == nil then
+    WowPixelSpellCooldownDB[DB_KEY] = { spellIDs = {}, ignoreGCD = true }
+end
+local config = WowPixelSpellCooldownDB[DB_KEY]
 local frame, settings, swatch = ns.CreatePixelFrame(TITLE)
 swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
 
@@ -25,6 +32,7 @@ local input = CreateFrame("EditBox", nil, settings, "InputBoxTemplate")
 input:SetPoint("TOPLEFT", 7, -23)
 input:SetSize(settings:GetWidth() - 15, 18)
 input:SetAutoFocus(false)
+input:SetText(table.concat(config.spellIDs, ","))
 input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
 local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
@@ -34,18 +42,17 @@ button:SetText("设置")
 local ignore = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
 ignore:SetPoint("TOPLEFT", 2, -69)
 ignore:SetSize(24, 24)
-ignore:SetChecked(true)
+ignore:SetChecked(config.ignoreGCD)
 local ignoreLabel = ignore:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 ignoreLabel:SetPoint("LEFT", ignore, "RIGHT", 1, 0)
 ignoreLabel:SetText("忽略公共冷却（GCD）")
 local status = caption(-98, "")
 local hint = caption(-147, "按顺序选择首个已学会技能。")
-local candidates = {}
 local selectedID
 
 local function selectSpell()
     selectedID = nil
-    for _, id in ipairs(candidates) do
+    for _, id in ipairs(config.spellIDs) do
         if C_SpellBook.IsSpellInSpellBook(id) then
             selectedID = id
             break
@@ -53,7 +60,7 @@ local function selectSpell()
     end
     if selectedID then
         status:SetText("当前：" .. (C_Spell.GetSpellName(selectedID) or "名称暂不可用"))
-    elseif #candidates > 0 then
+    elseif #config.spellIDs > 0 then
         status:SetText("未学会列表中的技能")
     else
         status:SetText("尚未设置技能")
@@ -62,7 +69,7 @@ end
 
 local function refresh()
     if selectedID then
-        local duration = C_Spell.GetSpellCooldownDuration(selectedID, ignore:GetChecked() == true)
+        local duration = C_Spell.GetSpellCooldownDuration(selectedID, config.ignoreGCD)
         if duration then
             swatch:SetVertexColor(duration:EvaluateRemainingDuration(remainingCurve):GetRGBA())
             return
@@ -85,7 +92,7 @@ local function apply()
         hint:SetText("没有有效技能 ID，设置未更改。")
         return
     end
-    candidates = ids
+    config.spellIDs = ids
     hint:SetText("按顺序选择首个已学会技能。")
     selectSpell()
     refresh()
@@ -94,7 +101,10 @@ end
 
 button:SetScript("OnClick", apply)
 input:SetScript("OnEnterPressed", apply)
-ignore:SetScript("OnClick", refresh)
+ignore:SetScript("OnClick", function(self)
+    config.ignoreGCD = self:GetChecked() == true
+    refresh()
+end)
 
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("SPELLS_CHANGED")
