@@ -1,4 +1,5 @@
 local addonName, ns = ...
+local N = 16
 
 local function background(frame, r, g, b)
     local texture = frame:CreateTexture(nil, "BACKGROUND")
@@ -6,9 +7,9 @@ local function background(frame, r, g, b)
     texture:SetColorTexture(r, g, b, 1)
 end
 
-function ns.CreatePixelFrame(n, title)
+function ns.CreatePixelFrame(title)
     local frame = CreateFrame("Frame", nil, UIParent)
-    frame:SetSize(20 * n, 14 * n)
+    frame:SetSize(20 * N, 14 * N)
     frame:SetPoint("CENTER")
     frame:SetMovable(true)
     frame:SetClampedToScreen(true)
@@ -17,7 +18,7 @@ function ns.CreatePixelFrame(n, title)
 
     local header = CreateFrame("Frame", nil, frame)
     header:SetPoint("TOPLEFT")
-    header:SetSize(20 * n, 2 * n)
+    header:SetSize(20 * N, 2 * N)
     background(header, 0.13, 0.21, 0.29)
     header:EnableMouse(true)
     header:RegisterForDrag("LeftButton")
@@ -27,22 +28,22 @@ function ns.CreatePixelFrame(n, title)
     -- 各占一行，避免长插件名挤占主标题。
     for index, text in ipairs({title, "（" .. addonName .. "）"}) do
         local label = header:CreateFontString(nil, "OVERLAY")
-        label:SetFont(STANDARD_TEXT_FONT, n)
-        label:SetPoint("CENTER", header, "TOP", 0, -(index - 0.5) * n)
+        label:SetFont(STANDARD_TEXT_FONT, N)
+        label:SetPoint("CENTER", header, "TOP", 0, -(index - 0.5) * N)
         label:SetText(text)
     end
 
     local settings = CreateFrame("Frame", nil, frame)
     settings:SetPoint("TOPLEFT", header, "BOTTOMLEFT")
-    settings:SetSize(12 * n, 12 * n)
+    settings:SetSize(12 * N, 12 * N)
 
     local display = CreateFrame("Frame", nil, frame)
     display:SetPoint("TOPLEFT", settings, "TOPRIGHT")
-    display:SetSize(8 * n, 12 * n)
+    display:SetSize(8 * N, 12 * N)
     background(display, 0.15, 0.15, 0.15)
 
     local swatch = display:CreateTexture(nil, "ARTWORK")
     swatch:SetPoint("CENTER")
-    swatch:SetSize(4 * n, 4 * n)
+    swatch:SetSize(4 * N, 4 * N)
     return frame, settings, swatch
 end

@@ -8,4 +8,6 @@
 
 - 参考现有的 `wow-pixel-spell-cooldown` 作为模板。
 - 复用 `PixelFrame.lua`，并在 TOC 文件中先加载框架、后加载业务代码。
+- 使用 `ns.CreatePixelFrame(title)` 创建窗口；`N=16` 由框架负责。
+- 示例按候选 ID 选择第一个法术书中的技能，默认忽略 GCD；灰度由冷却剩余时间决定。
 - 及时更新`AGENTS.md`和`SKILL.md`

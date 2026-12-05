@@ -1,8 +1,15 @@
 local _, ns = ...
-local N = 16
 local TITLE = "技能冷却显示"
-local _, settings, swatch = ns.CreatePixelFrame(N, TITLE)
-swatch:SetColorTexture(0.5, 0.5, 0.5, 1)
+local frame, settings, swatch = ns.CreatePixelFrame(TITLE)
+swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
+
+-- 直接让持续时间对象计算颜色，不在 Lua 中比较剩余秒数。
+local remainingCurve = C_CurveUtil.CreateColorCurve()
+remainingCurve:SetType(Enum.LuaCurveType.Linear)
+for _, point in ipairs({{0, 255}, {10, 155}, {30, 115}, {120, 25}, {245, 0}}) do
+    local gray = point[2] / 255
+    remainingCurve:AddPoint(point[1], CreateColor(gray, gray, gray, 1))
+end
 
 local function caption(y, text)
     local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -13,32 +20,97 @@ local function caption(y, text)
     return label
 end
 
-caption(-2, "技能 ID")
+caption(-4, "候选技能 ID（逗号分隔）")
 local input = CreateFrame("EditBox", nil, settings, "InputBoxTemplate")
-input:SetPoint("TOPLEFT", 7, -16)
+input:SetPoint("TOPLEFT", 7, -23)
 input:SetSize(settings:GetWidth() - 15, 18)
 input:SetAutoFocus(false)
-input:SetMaxLetters(10)
 input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
 local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
-button:SetPoint("TOPLEFT", 3, -36)
+button:SetPoint("TOPLEFT", 3, -46)
 button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("设置")
-local status = caption(-59, "输入技能 ID。\n灰块仅为示例。")
+local ignore = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
+ignore:SetPoint("TOPLEFT", 2, -69)
+ignore:SetSize(24, 24)
+ignore:SetChecked(true)
+local ignoreLabel = ignore:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+ignoreLabel:SetPoint("LEFT", ignore, "RIGHT", 1, 0)
+ignoreLabel:SetText("忽略公共冷却（GCD）")
+local status = caption(-98, "")
+local hint = caption(-147, "按顺序选择首个已学会技能。")
+local candidates = {}
 local selectedID
 
+local function selectSpell()
+    selectedID = nil
+    for _, id in ipairs(candidates) do
+        if C_SpellBook.IsSpellInSpellBook(id) then
+            selectedID = id
+            break
+        end
+    end
+    if selectedID then
+        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedID) or "名称暂不可用"))
+    elseif #candidates > 0 then
+        status:SetText("未学会列表中的技能")
+    else
+        status:SetText("尚未设置技能")
+    end
+end
+
+local function refresh()
+    if selectedID then
+        local duration = C_Spell.GetSpellCooldownDuration(selectedID, ignore:GetChecked() == true)
+        if duration then
+            swatch:SetVertexColor(duration:EvaluateRemainingDuration(remainingCurve):GetRGBA())
+            return
+        end
+    end
+    swatch:SetVertexColor(0, 0, 0, 1)
+end
+
 local function apply()
-    local digits = input:GetText():match("^0*(%d+)$")
-    local id = digits and tonumber(digits)
-    if not id or id < 1 then
-        status:SetText("请输入正整数。")
+    local ids = {}
+    local text = input:GetText():gsub("，", ",")
+    for item in text:gmatch("[^,]+") do
+        local digits = item:match("^%s*(%d+)%s*$")
+        local id = digits and tonumber(digits)
+        if id and id >= 1 and id <= 2147483647 then
+            ids[#ids + 1] = id
+        end
+    end
+    if #ids == 0 then
+        hint:SetText("没有有效技能 ID，设置未更改。")
         return
     end
-    selectedID = id
-    status:SetText("已设置 ID：\n" .. selectedID)
+    candidates = ids
+    hint:SetText("按顺序选择首个已学会技能。")
+    selectSpell()
+    refresh()
     input:ClearFocus()
 end
 
 button:SetScript("OnClick", apply)
 input:SetScript("OnEnterPressed", apply)
+ignore:SetScript("OnClick", refresh)
+
+frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+frame:RegisterEvent("SPELLS_CHANGED")
+frame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
+frame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+frame:SetScript("OnEvent", function(_, event)
+    if event ~= "SPELL_UPDATE_COOLDOWN" then selectSpell() end
+    refresh()
+end)
+local elapsedTime = 0
+frame:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTime = elapsedTime + elapsed
+    if elapsedTime >= 0.1 then
+        elapsedTime = elapsedTime % 0.1
+        refresh()
+    end
+end)
+selectSpell()
+refresh()
