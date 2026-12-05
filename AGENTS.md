@@ -6,5 +6,6 @@
 
 ## 开发说明
 
-- 参考`wow-pixel-example`为粒子
+- 参考现有的 `wow-pixel-spell-cooldown` 作为模板。
+- 复用 `PixelFrame.lua`，并在 TOC 文件中先加载框架、后加载业务代码。
 - 及时更新`AGENTS.md`和`SKILL.md`

@@ -5,3 +5,5 @@
 ## Version: 1.0.0
 ## Group: WOWPixel
 
+PixelFrame.lua
+wow-pixel-spell-cooldown.lua
