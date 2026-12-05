@@ -1,0 +1,7 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]spell-cooldown
+## Notes: 技能冷却展示
+## Author: liantian-cn
+## Version: 1.0.0
+## Group: WOWPixel
+
