@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]spell-known
+## Notes: 技能已知
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpellKnownDB
+
+PixelFrame.lua
+wow-pixel-spell-known.lua

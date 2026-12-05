@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]spell-icon
+## Notes: 技能图标展示
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpellIconDB
+
+PixelFrame.lua
+wow-pixel-spell-icon.lua

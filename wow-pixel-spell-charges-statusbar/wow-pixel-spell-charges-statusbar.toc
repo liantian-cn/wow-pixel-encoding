@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]wow-pixel-spell-charges-statusbar
+## Notes: 技能充能条
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpellChargesStatusbarDB
+
+PixelFrame.lua
+wow-pixel-spell-charges-statusbar.lua

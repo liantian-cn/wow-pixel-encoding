@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]wow-pixel-spell-cast-count-single-cell
+## Notes: 技能可施法次数单格
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpellCastCountSingleCellDB
+
+PixelFrame.lua
+wow-pixel-spell-cast-count-single-cell.lua

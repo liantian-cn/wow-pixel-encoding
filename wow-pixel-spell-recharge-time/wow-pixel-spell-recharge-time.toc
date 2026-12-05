@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]spell-recharge-time
+## Notes: 技能充能恢复时间展示
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpellRechargeTimeDB
+
+PixelFrame.lua
+wow-pixel-spell-recharge-time.lua

@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]wow-pixel-spell-charges-single-cell
+## Notes: 技能充能单格
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpellChargesSingleCellDB
+
+PixelFrame.lua
+wow-pixel-spell-charges-single-cell.lua
