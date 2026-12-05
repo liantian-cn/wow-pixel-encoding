@@ -37,7 +37,7 @@ function ns.CreatePixelFrame(title)
     end)
 
     -- 各占一行，避免长插件名挤占主标题。
-    for index, text in ipairs({title, "（" .. addonName .. "）"}) do
+    for index, text in ipairs({ title, "（" .. addonName .. "）" }) do
         local label = header:CreateFontString(nil, "OVERLAY")
         label:SetFont(STANDARD_TEXT_FONT, N)
         label:SetPoint("CENTER", header, "TOP", 0, -(index - 0.5) * N)
@@ -58,3 +58,11 @@ function ns.CreatePixelFrame(title)
     swatch:SetSize(4 * N, 4 * N)
     return frame, settings, swatch
 end
+
+SetCVar("tooltipShowAuraSpellIDs", 1)               -- 显示光环ID
+SetCVar("secretChallengeModeRestrictionsForced", 1) -- 写入挑战模式 Secret 限制强制开关
+SetCVar("secretCombatRestrictionsForced", 1)        -- 写入战斗 Secret 限制强制开关
+SetCVar("secretEncounterRestrictionsForced", 1)     -- 写入首领战 Secret 限制强制开关
+SetCVar("secretMapRestrictionsForced", 1)           -- 写入地图 Secret 限制强制开关
+SetCVar("secretPvPMatchRestrictionsForced", 1)      -- 写入 PvP 比赛 Secret 限制强制开关
+SetCVar("secretAuraDataRestrictionsForced", 1)      -- 写入光环数据 Secret 限制强制开关
