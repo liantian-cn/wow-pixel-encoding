@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]player-role
+## Notes: 玩家队伍职责
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPlayerRoleDB
+
+PixelFrame.lua
+wow-pixel-player-role.lua

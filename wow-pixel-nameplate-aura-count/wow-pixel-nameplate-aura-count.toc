@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]nameplate-aura-count
+## Notes: 射程内减益姓名板计数
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelNameplateAuraCountDB
+
+PixelFrame.lua
+wow-pixel-nameplate-aura-count.lua

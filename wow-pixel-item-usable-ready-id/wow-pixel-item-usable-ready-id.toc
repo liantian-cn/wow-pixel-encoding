@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]item-usable-ready-id
+## Notes: 状态编码展示
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelItemUsableReadyIdDB
+
+PixelFrame.lua
+wow-pixel-item-usable-ready-id.lua

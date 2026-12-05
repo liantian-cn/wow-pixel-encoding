@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]item-cooldown
+## Notes: 状态编码展示
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelItemCooldownDB
+
+PixelFrame.lua
+wow-pixel-item-cooldown.lua

@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]player-self-target
+## Notes: 玩家选中自己
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPlayerSelfTargetDB
+
+PixelFrame.lua
+wow-pixel-player-self-target.lua

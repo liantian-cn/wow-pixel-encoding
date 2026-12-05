@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]party-auras-helpful
+## Notes: 小队增益
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPartyAurasHelpfulDB
+
+PixelFrame.lua
+wow-pixel-party-auras-helpful.lua

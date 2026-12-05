@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]player-vehicle
+## Notes: 玩家坐骑或载具状态
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPlayerVehicleDB
+
+PixelFrame.lua
+wow-pixel-player-vehicle.lua

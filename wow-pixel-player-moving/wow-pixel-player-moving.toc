@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]player-moving
+## Notes: 玩家移动状态
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPlayerMovingDB
+
+PixelFrame.lua
+wow-pixel-player-moving.lua

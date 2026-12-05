@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]party-auras-dispellable
+## Notes: 小队可驱散减益
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPartyAurasDispellableDB
+
+PixelFrame.lua
+wow-pixel-party-auras-dispellable.lua

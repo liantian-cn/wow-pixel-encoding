@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]player-group
+## Notes: 玩家队伍状态
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPlayerGroupDB
+
+PixelFrame.lua
+wow-pixel-player-group.lua

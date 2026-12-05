@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]keyboard-focus
+## Notes: 键盘焦点
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelKeyboardFocusDB
+
+PixelFrame.lua
+wow-pixel-keyboard-focus.lua

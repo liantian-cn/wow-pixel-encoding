@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]nameplate-range-count
+## Notes: 射程内姓名板计数
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelNameplateRangeCountDB
+
+PixelFrame.lua
+wow-pixel-nameplate-range-count.lua
