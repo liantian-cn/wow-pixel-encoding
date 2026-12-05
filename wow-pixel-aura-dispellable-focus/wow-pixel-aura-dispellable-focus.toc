@@ -1,0 +1,12 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]aura-dispellable-focus
+## Notes: 焦点可驱散增益
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelAuraDispellableFocusDB
+## Dependencies: Blizzard_AuraContainer
+
+PixelFrame.lua
+wow-pixel-aura-dispellable-focus.lua

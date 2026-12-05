@@ -1,0 +1,12 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]aura-duration
+## Notes: 玩家光环剩余时间
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## Dependencies: Blizzard_AuraContainer
+## SavedVariablesPerCharacter: WowPixelAuraDurationDB
+
+PixelFrame.lua
+wow-pixel-aura-duration.lua

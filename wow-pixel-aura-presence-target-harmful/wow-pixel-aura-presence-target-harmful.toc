@@ -1,0 +1,12 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]aura-presence-target-harmful
+## Notes: 目标自身减益是否存在
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## Dependencies: Blizzard_AuraContainer
+## SavedVariablesPerCharacter: WowPixelAuraPresenceTargetHarmfulDB
+
+PixelFrame.lua
+wow-pixel-aura-presence-target-harmful.lua

@@ -1,0 +1,94 @@
+local _, ns = ...
+local UNIT_TOKEN = "focus"
+local DISPLAY_WIDTH, DISPLAY_HEIGHT = 64, 64
+if WowPixelAuraPresenceFocusHelpfulDB == nil then WowPixelAuraPresenceFocusHelpfulDB = { auraIDs = {} } end
+local config = WowPixelAuraPresenceFocusHelpfulDB
+local frame, settings, swatch = ns.CreatePixelFrame("焦点友方增益是否存在")
+swatch:SetColorTexture(0, 0, 0, 1)
+
+local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+label:SetPoint("TOPLEFT", 4, -4)
+label:SetWidth(settings:GetWidth() - 8)
+label:SetJustifyH("LEFT")
+label:SetText("光环 ID（逗号分隔）")
+local input = CreateFrame("EditBox", nil, settings, "InputBoxTemplate")
+input:SetPoint("TOPLEFT", 7, -23)
+input:SetSize(settings:GetWidth() - 15, 18)
+input:SetAutoFocus(false)
+input:SetText(table.concat(config.auraIDs, ","))
+input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
+button:SetPoint("TOPLEFT", 3, -46)
+button:SetSize(settings:GetWidth() - 6, 20)
+button:SetText("设置")
+local hint = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+hint:SetPoint("TOPLEFT", 4, -75)
+hint:SetWidth(settings:GetWidth() - 8)
+hint:SetJustifyH("LEFT")
+hint:SetText("多个 ID 匹配首个光环。")
+
+local container
+local function filters()
+    local includeSpellIDs = {}
+    for _, id in ipairs(config.auraIDs) do includeSpellIDs[id] = true end
+    return { includeSpellIDs = includeSpellIDs }
+end
+
+local function refresh()
+    if not container then return end
+    container:SetShown(UnitExists(UNIT_TOKEN) and UnitCanAssist("player", UNIT_TOKEN, true, true))
+    container:UpdateAllAuras()
+end
+
+local function initialize()
+    container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
+    container:SetAllPoints(swatch)
+    container:SetFrameLevel(frame:GetFrameLevel() + 2)
+    container:SetUnit(UNIT_TOKEN)
+    container:AddAuraSlot("aura", "HELPFUL", {
+        candidateFilters = filters(),
+        initializeFrame = function(auraFrame)
+            auraFrame:SetSize(DISPLAY_WIDTH, DISPLAY_HEIGHT)
+            auraFrame:SetPoint("TOPLEFT", container, "TOPLEFT")
+            auraFrame:SetFrameLevel(container:GetFrameLevel() + 1)
+        local overlay = auraFrame:CreateTexture(nil, "OVERLAY")
+        overlay:SetAllPoints(auraFrame)
+        overlay:SetTexture("Interface\\Buttons\\WHITE8X8")
+        overlay:SetVertexColor(1, 1, 1, 1)
+        end,
+    })
+    refresh()
+end
+
+local function apply()
+    local ids = {}
+    local text = input:GetText():gsub("，", ",")
+    if text:match("^%s*$") then
+        config.auraIDs = ids
+    else
+        for item in (text .. ","):gmatch("(.-),") do
+            local digits = item:match("^%s*(%d+)%s*$")
+            local id = digits and tonumber(digits)
+            if not id or id < 1 or id > 2147483647 then
+                hint:SetText("ID 无效，设置未更改。")
+                return
+            end
+            ids[#ids + 1] = id
+        end
+        config.auraIDs = ids
+    end
+    hint:SetText("多个 ID 匹配首个光环。")
+    if container then container:SetAuraSlotCandidateFilters("aura", filters()) end
+    refresh()
+    input:ClearFocus()
+end
+button:SetScript("OnClick", apply)
+input:SetScript("OnEnterPressed", apply)
+
+local eventFrame = CreateFrame("Frame")
+eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+eventFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
+eventFrame:RegisterUnitEvent("UNIT_FACTION", "player", UNIT_TOKEN)
+eventFrame:RegisterUnitEvent("UNIT_FLAGS", UNIT_TOKEN)
+eventFrame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
+C_Timer.After(0, initialize)

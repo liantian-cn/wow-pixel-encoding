@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]aura-stacks-single-cell-target
+## Notes: 光环层数显示
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelAuraStacksSingleCellTargetDB
+
+PixelFrame.lua
+wow-pixel-aura-stacks-single-cell-target.lua

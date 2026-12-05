@@ -1,0 +1,12 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]aura-presence-focus-helpful
+## Notes: 焦点友方增益是否存在
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## Dependencies: Blizzard_AuraContainer
+## SavedVariablesPerCharacter: WowPixelAuraPresenceFocusHelpfulDB
+
+PixelFrame.lua
+wow-pixel-aura-presence-focus-helpful.lua
