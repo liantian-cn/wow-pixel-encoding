@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]primary-power
+## Notes: 当前主要资源比例
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelPrimaryPowerDB
+
+PixelFrame.lua
+wow-pixel-primary-power.lua

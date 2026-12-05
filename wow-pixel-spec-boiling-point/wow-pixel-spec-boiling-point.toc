@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]spec-boiling-point
+## Notes: 沸点事件倒计时
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpecBoilingPointDB
+
+PixelFrame.lua
+wow-pixel-spec-boiling-point.lua

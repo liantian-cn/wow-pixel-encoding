@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]spec-protection-holy-armaments
+## Notes: 防护圣骑圣佑军械
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSpecProtectionHolyArmamentsDB
+
+PixelFrame.lua
+wow-pixel-spec-protection-holy-armaments.lua

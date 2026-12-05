@@ -1,0 +1,11 @@
+## Interface: 120107, 120105, 120100
+## Title: [WOWPixel]soul-shard-fragments
+## Notes: 灵魂碎片片段
+## Author: liantian-cn
+## Version: 1.0.0
+## Category: WOWPixel
+## LoadSavedVariablesFirst: 1
+## SavedVariablesPerCharacter: WowPixelSoulShardFragmentsDB
+
+PixelFrame.lua
+wow-pixel-soul-shard-fragments.lua
