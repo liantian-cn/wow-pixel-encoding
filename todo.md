@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 21 项，等待 51 项。
+已完成 22 项，等待 50 项。
 
 ## 已完成
 
@@ -25,6 +25,7 @@
 - [x] `wow-pixel-aura-stacks-statusbar-player`
 - [x] `wow-pixel-party-status`
 - [x] `wow-pixel-cast-interruptible`
+- [x] `wow-pixel-aura-stacks-single-cell-player`
 
 ## 等待
 
@@ -39,7 +40,6 @@
 - [ ] `wow-pixel-aura-presence-player`
 - [ ] `wow-pixel-aura-presence-target-harmful`
 - [ ] `wow-pixel-aura-presence-target-helpful`
-- [ ] `wow-pixel-aura-stacks-single-cell-player`
 - [ ] `wow-pixel-aura-stacks-statusbar-focus`
 - [ ] `wow-pixel-aura-stacks-statusbar-target`
 - [ ] `wow-pixel-cast-icon`

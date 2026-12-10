@@ -1,6 +1,9 @@
 local _, ns = ...
-local DB = WowPixelAuraStacksSingleCellPlayerDB
-if DB == nil then DB = { spellIDs = {}, maxApplications = 12 }; WowPixelAuraStacksSingleCellPlayerDB = DB end
+local config = WowPixelAuraStacksSingleCellPlayerDB
+if config == nil then
+    config = { spellIDs = {}, maxApplications = 12 }
+    WowPixelAuraStacksSingleCellPlayerDB = config
+end
 local frame, settings, swatch = ns.CreatePixelFrame("光环层数：玩家增益")
 swatch:SetColorTexture(0, 0, 0, 1)
 local canvas = CreateFrame("Frame", nil, swatch:GetParent())
@@ -10,14 +13,15 @@ canvas:SetClipsChildren(true)
 local background = canvas:CreateTexture(nil, "BACKGROUND")
 background:SetAllPoints()
 background:SetColorTexture(0, 0, 0, 1)
-local unit = "player"
+local UNIT_TOKEN = "player"
 local container
-local function filters()
+-- 整组 ID 由原生容器的单个槽匹配，层数来自匹配到的光环。
+local function buildCandidateFilters()
     local ids = {}
-    for _, id in ipairs(DB.spellIDs) do ids[id] = true end
+    for _, id in ipairs(config.spellIDs) do ids[id] = true end
     return { includeSpellIDs = ids }
 end
-local function label(y, text)
+local function caption(y, text)
     local item = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     item:SetPoint("TOPLEFT", 4, y)
     item:SetWidth(settings:GetWidth() - 8)
@@ -25,15 +29,15 @@ local function label(y, text)
     item:SetText(text)
     return item
 end
-label(-4, "光环 ID（逗号分隔）")
+caption(-4, "光环 ID（逗号分隔）")
 local input = CreateFrame("EditBox", nil, settings, "InputBoxTemplate")
 input:SetPoint("TOPLEFT", 7, -23)
 input:SetSize(settings:GetWidth() - 15, 18)
 input:SetAutoFocus(false)
-input:SetText(table.concat(DB.spellIDs, ","))
+input:SetText(table.concat(config.spellIDs, ","))
 input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
-local hint = label(-110, "多个 ID 属于同一槽，不累加。")
+local hint = caption(-110, "多个 ID 属于同一槽，不累加。")
 local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 3, -82)
 button:SetSize(settings:GetWidth() - 6, 20)
@@ -48,17 +52,16 @@ formatter:SetBreakpoints(rules)
 local function refresh()
     if not container then return end
 
-    container:SetShown(#DB.spellIDs > 0)
+    container:SetShown(#config.spellIDs > 0)
     container:UpdateAllAuras()
 end
-local function initialize()
-
+local function initializeAuraSlot()
     container = CreateFrame("AuraContainer", nil, canvas, "CustomAuraContainerTemplate")
     container:SetAllPoints(canvas)
     container:SetFrameLevel(canvas:GetFrameLevel() + 1)
-    container:SetUnit(unit)
+    container:SetUnit(UNIT_TOKEN)
     container:AddAuraSlot("aura", "HELPFUL|PLAYER", {
-        candidateFilters = filters(),
+        candidateFilters = buildCandidateFilters(),
         initializeFrame = function(slot)
             slot:SetAllPoints(container)
             slot:SetFrameLevel(container:GetFrameLevel() + 1)
@@ -76,7 +79,7 @@ local function initialize()
     })
     refresh()
 end
-local function apply()
+local function applySettings()
     local ids = {}
     local text = input:GetText():gsub("，", ",")
     if text:match("%S") then
@@ -91,17 +94,17 @@ local function apply()
         end
     end
 
-    DB.spellIDs = ids
+    config.spellIDs = ids
 
     hint:SetText("多个 ID 属于同一槽，不累加。")
     input:ClearFocus()
     if container then
-        container:SetAuraSlotCandidateFilters("aura", filters())
+        container:SetAuraSlotCandidateFilters("aura", buildCandidateFilters())
         refresh()
     end
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
 C_Timer.After(0, function()
@@ -111,5 +114,5 @@ C_Timer.After(0, function()
     if not C_AddOns.IsAddOnLoaded("Blizzard_AuraContainer") then
         error("未能加载 Blizzard_AuraContainer，无法绑定光环层数")
     end
-    initialize()
+    initializeAuraSlot()
 end)
