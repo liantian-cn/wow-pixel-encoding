@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 14 项，等待 58 项。
+已完成 15 项，等待 57 项。
 
 ## 已完成
 
@@ -18,6 +18,7 @@
 - [x] `wow-pixel-aura-duration`
 - [x] `wow-pixel-player-pet`
 - [x] `wow-pixel-aura-stacks-single-cell-focus`
+- [x] `wow-pixel-power-integer`
 
 ## 等待
 
@@ -60,7 +61,6 @@
 - [ ] `wow-pixel-player-moving`
 - [ ] `wow-pixel-player-self-target`
 - [ ] `wow-pixel-player-vehicle`
-- [ ] `wow-pixel-power-integer`
 - [ ] `wow-pixel-power-percent`
 - [ ] `wow-pixel-primary-power`
 - [ ] `wow-pixel-runes`
