@@ -1,4 +1,5 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 0.1
 if WowPixelCastIconDB == nil then WowPixelCastIconDB = {} end
 local config = WowPixelCastIconDB
 if config.unit == nil then config.unit = "player" end
@@ -17,8 +18,8 @@ local events = {
     "UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_SPELLCAST_EMPOWER_START", "UNIT_SPELLCAST_EMPOWER_STOP",
     "UNIT_SPELLCAST_EMPOWER_UPDATE", "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE",
 }
-local names = { player = "玩家", target = "目标", focus = "焦点" }
-local nextUnit = { player = "target", target = "focus", focus = "player" }
+local UNIT_LABELS = { player = "玩家", target = "目标", focus = "焦点" }
+local NEXT_UNIT = { player = "target", target = "focus", focus = "player" }
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -4)
 local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
@@ -27,11 +28,18 @@ button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("切换玩家／目标／焦点")
 
 local function refresh()
-    if not UnitExists(config.unit) then swatch:Hide(); return end
+    if not UnitExists(config.unit) then
+        swatch:Hide()
+        return
+    end
     local _, _, texture, _, _, _, _, _, _, _, delayTime = UnitCastingInfo(config.unit)
+    -- delayTime 和 empowered 用于判定空闲，纹理可能为秘密值。
     if delayTime == nil then
         local _, _, channelTexture, _, _, _, _, _, empowered = UnitChannelInfo(config.unit)
-        if empowered == nil then swatch:Hide(); return end
+        if empowered == nil then
+            swatch:Hide()
+            return
+        end
         texture = channelTexture
     end
     swatch:SetTexture(texture)
@@ -39,7 +47,7 @@ local function refresh()
 end
 
 local function selectUnit()
-    label:SetText("当前：" .. names[config.unit])
+    label:SetText("当前：" .. UNIT_LABELS[config.unit])
     frame:UnregisterEvent("PLAYER_TARGET_CHANGED")
     frame:UnregisterEvent("PLAYER_FOCUS_CHANGED")
     if config.unit == "target" then frame:RegisterEvent("PLAYER_TARGET_CHANGED") end
@@ -48,16 +56,16 @@ local function selectUnit()
     refresh()
 end
 button:SetScript("OnClick", function()
-    config.unit = nextUnit[config.unit]
+    config.unit = NEXT_UNIT[config.unit]
     selectUnit()
 end)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
-local elapsedTime = -math.random() * 0.1
+local elapsedTime = -math.random() * UPDATE_INTERVAL
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 0.1 then
-        elapsedTime = elapsedTime % 0.1
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
         refresh()
     end
 end)
