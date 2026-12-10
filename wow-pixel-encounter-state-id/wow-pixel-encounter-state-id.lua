@@ -1,9 +1,8 @@
 local TITLE = "首领稳定编号"
 local _, ns = ...
-local frame, settings, swatch = ns.CreatePixelFrame(TITLE)
+local UPDATE_INTERVAL = 0.1
+local frame, _, swatch = ns.CreatePixelFrame(TITLE)
 swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
-local WHITE = CreateColor(1, 1, 1, 1)
-local BLACK = CreateColor(0, 0, 0, 1)
 local ENCOUNTERS = {
     [0] = 0,     -- 未战斗
     -- 虚影尖塔
@@ -109,21 +108,29 @@ local ENCOUNTERS = {
     [2126] = 106, -- 加瓦兹特
     [2127] = 107, -- 塞塔里斯的化身
 }
-local encounter = 0
+local encounterCode = 0
 local function refresh()
-    local gray = encounter / 255
+    local gray = encounterCode / 255
     swatch:SetVertexColor(gray, gray, gray, 1)
 end
 for _, event in ipairs({"ENCOUNTER_START", "ENCOUNTER_END", "PLAYER_ENTERING_WORLD", "INSTANCE_ENCOUNTER_ENGAGE_UNIT"}) do frame:RegisterEvent(event) end
 frame:SetScript("OnEvent", function(_, event, encounterID)
     if event == "ENCOUNTER_START" then
-        if not issecretvalue(encounterID) then encounter = ENCOUNTERS[encounterID] or 0 end
-    elseif event == "ENCOUNTER_END" or event == "PLAYER_ENTERING_WORLD" then encounter = 0 end
+        -- 秘密 ID 无法查表，保留上次的遭遇编码。
+        if not issecretvalue(encounterID) then
+            encounterCode = ENCOUNTERS[encounterID] or 0
+        end
+    elseif event == "ENCOUNTER_END" or event == "PLAYER_ENTERING_WORLD" then
+        encounterCode = 0
+    end
     refresh()
 end)
-local elapsed = 0
-frame:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed >= 0.1 then elapsed = elapsed % 0.1; refresh() end
+local elapsedTime = 0
+frame:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTime = elapsedTime + elapsed
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
+    end
 end)
 refresh()
