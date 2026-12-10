@@ -1,16 +1,17 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 1
 WowPixelUnitCanAssistDB = WowPixelUnitCanAssistDB or { unit = "target" }
 local config = WowPixelUnitCanAssistDB
-local frame, settings, output = ns.CreatePixelFrame("单位是否可协助")
-local black = CreateColor(0, 0, 0, 1)
-local white = CreateColor(1, 1, 1, 1)
+local frame, settings, swatch = ns.CreatePixelFrame("单位是否可协助")
+local BLACK = CreateColor(0, 0, 0, 1)
+local WHITE = CreateColor(1, 1, 1, 1)
 local status = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 status:SetPoint("TOPLEFT", 4, -8)
 
 local function refresh()
-    local stateColor = C_CurveUtil.EvaluateColorFromBoolean(UnitCanAssist("player", config.unit), white, black)
-    local color = C_CurveUtil.EvaluateColorFromBoolean(UnitExists(config.unit), stateColor, black)
-    output:SetVertexColor(color:GetRGBA())
+    local assistColor = C_CurveUtil.EvaluateColorFromBoolean(UnitCanAssist("player", config.unit), WHITE, BLACK)
+    local color = C_CurveUtil.EvaluateColorFromBoolean(UnitExists(config.unit), assistColor, BLACK)
+    swatch:SetVertexColor(color:GetRGBA())
 end
 
 local function selectUnit(unit)
@@ -37,8 +38,8 @@ frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
 local elapsedTime = -math.random()
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 1 then
-        elapsedTime = elapsedTime % 1
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
         refresh()
     end
 end)
