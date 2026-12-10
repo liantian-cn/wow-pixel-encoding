@@ -1,4 +1,5 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 0.1
 if WowPixelCastProgressDB == nil then WowPixelCastProgressDB = {} end
 local config = WowPixelCastProgressDB
 if config.unit == nil then config.unit = "player" end
@@ -7,26 +8,32 @@ local eventFrame = CreateFrame("Frame")
 swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
 SLASH_WOWPIXELCASTPROGRESS1 = "/wowpixelcastprogress"
 SlashCmdList.WOWPIXELCASTPROGRESS = function()
-    if frame:IsShown() then frame:Hide() else frame:Show() end
+    if frame:IsShown() then
+        frame:Hide()
+    else
+        frame:Show()
+    end
 end
 
-local black = CreateColor(0, 0, 0, 1)
-local curve = C_CurveUtil.CreateColorCurve()
-curve:SetType(Enum.LuaCurveType.Linear)
-curve:AddPoint(0, black)
-curve:AddPoint(1, CreateColor(1, 1, 1, 1))
+local BLACK = CreateColor(0, 0, 0, 1)
+local elapsedCurve = C_CurveUtil.CreateColorCurve()
+elapsedCurve:SetType(Enum.LuaCurveType.Linear)
+elapsedCurve:AddPoint(0, BLACK)
+elapsedCurve:AddPoint(1, CreateColor(1, 1, 1, 1))
 
 local function refresh()
-    local color = black
+    local color = BLACK
     if UnitExists(config.unit) then
         local duration
+        -- delayTime 和 isEmpowered 可用于判断施法或引导是否存在。
         if select(11, UnitCastingInfo(config.unit)) ~= nil then
             duration = UnitCastingDuration(config.unit)
         elseif select(9, UnitChannelInfo(config.unit)) ~= nil then
             duration = UnitChannelDuration(config.unit)
         end
+        -- 施法与引导都编码已经过比例。对象可能为秘密值，先于 nil 比较判断。
         if issecretvalue(duration) or duration ~= nil then
-            color = duration:EvaluateElapsedPercent(curve)
+            color = duration:EvaluateElapsedPercent(elapsedCurve)
         end
     end
     swatch:SetVertexColor(color:GetRGBA())
@@ -71,10 +78,13 @@ eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 eventFrame:RegisterEvent("PLAYER_FOCUS_CHANGED")
 eventFrame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
-local elapsed = -math.random() * 0.1
-eventFrame:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed >= 0.1 then elapsed = elapsed % 0.1; refresh() end
+local elapsedTime = -math.random() * UPDATE_INTERVAL
+eventFrame:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTime = elapsedTime + elapsed
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
+    end
 end)
 selectUnit(config.unit)
 C_Timer.After(0, refresh)
