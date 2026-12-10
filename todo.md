@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 33 项，等待 39 项。
+已完成 34 项，等待 38 项。
 
 ## 已完成
 
@@ -37,6 +37,7 @@
 - [x] `wow-pixel-spell-charges-statusbar`
 - [x] `wow-pixel-power-percent`
 - [x] `wow-pixel-spec-protection-holy-armaments`
+- [x] `wow-pixel-party-auras-helpful`
 
 ## 等待
 
@@ -62,7 +63,6 @@
 - [ ] `wow-pixel-nameplate-range-count`
 - [ ] `wow-pixel-party-absorb-valuebar-heal`
 - [ ] `wow-pixel-party-auras-dispellable`
-- [ ] `wow-pixel-party-auras-helpful`
 - [ ] `wow-pixel-party-cast-target`
 - [ ] `wow-pixel-player-empowering`
 - [ ] `wow-pixel-player-self-target`
