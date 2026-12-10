@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 16 项，等待 56 项。
+已完成 17 项，等待 55 项。
 
 ## 已完成
 
@@ -20,6 +20,7 @@
 - [x] `wow-pixel-aura-stacks-single-cell-focus`
 - [x] `wow-pixel-power-integer`
 - [x] `wow-pixel-item-usable-ready-slot`
+- [x] `wow-pixel-encounter-in-progress`
 
 ## 等待
 
@@ -42,7 +43,6 @@
 - [ ] `wow-pixel-cast-icon`
 - [ ] `wow-pixel-cast-interruptible`
 - [ ] `wow-pixel-cast-time`
-- [ ] `wow-pixel-encounter-in-progress`
 - [ ] `wow-pixel-encounter-state-cast-time`
 - [ ] `wow-pixel-encounter-state-id`
 - [ ] `wow-pixel-encounter-state-target`
