@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 13 项，等待 59 项。
+已完成 14 项，等待 58 项。
 
 ## 已完成
 
@@ -17,6 +17,7 @@
 - [x] `wow-pixel-absorb-threshold-damage`
 - [x] `wow-pixel-aura-duration`
 - [x] `wow-pixel-player-pet`
+- [x] `wow-pixel-aura-stacks-single-cell-focus`
 
 ## 等待
 
@@ -31,7 +32,6 @@
 - [ ] `wow-pixel-aura-presence-player`
 - [ ] `wow-pixel-aura-presence-target-harmful`
 - [ ] `wow-pixel-aura-presence-target-helpful`
-- [ ] `wow-pixel-aura-stacks-single-cell-focus`
 - [ ] `wow-pixel-aura-stacks-single-cell-player`
 - [ ] `wow-pixel-aura-stacks-single-cell-target`
 - [ ] `wow-pixel-aura-stacks-statusbar-focus`
