@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 40 项，等待 32 项。
+已完成 41 项，等待 31 项。
 
 ## 已完成
 
@@ -44,6 +44,7 @@
 - [x] `wow-pixel-aura-dispellable-player`
 - [x] `wow-pixel-aura-presence-player`
 - [x] `wow-pixel-nameplate-aura-count`
+- [x] `wow-pixel-item-cooldown`
 
 ## 等待
 
@@ -59,7 +60,6 @@
 - [ ] `wow-pixel-cast-time`
 - [ ] `wow-pixel-encounter-state-cast-time`
 - [ ] `wow-pixel-encounter-state-id`
-- [ ] `wow-pixel-item-cooldown`
 - [ ] `wow-pixel-item-usable-ready-id`
 - [ ] `wow-pixel-keyboard-focus`
 - [ ] `wow-pixel-party-absorb-valuebar-heal`
