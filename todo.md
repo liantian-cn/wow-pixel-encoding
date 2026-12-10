@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 47 项，等待 25 项。
+已完成 48 项，等待 24 项。
 
 ## 已完成
 
@@ -51,10 +51,10 @@
 - [x] `wow-pixel-absorb-threshold-heal`
 - [x] `wow-pixel-assisted-combat-icon`
 - [x] `wow-pixel-aura-big-defensive`
+- [x] `wow-pixel-aura-dispellable-target`
 
 ## 等待
 
-- [ ] `wow-pixel-aura-dispellable-target`
 - [ ] `wow-pixel-aura-presence-focus-helpful`
 - [ ] `wow-pixel-aura-presence-target-harmful`
 - [ ] `wow-pixel-aura-presence-target-helpful`
