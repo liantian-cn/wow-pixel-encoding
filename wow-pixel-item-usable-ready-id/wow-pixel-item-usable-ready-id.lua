@@ -1,4 +1,5 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 1
 if WowPixelItemUsableReadyIdDB == nil then WowPixelItemUsableReadyIdDB = {} end
 local config = WowPixelItemUsableReadyIdDB
 local frame, settings, swatch = ns.CreatePixelFrame("物品状态")
@@ -6,8 +7,21 @@ swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
 swatch:SetVertexColor(0, 0, 0, 1)
 local WHITE = CreateColor(1, 1, 1, 1)
 local BLACK = CreateColor(0, 0, 0, 1)
-local evaluate = C_CurveUtil.EvaluateColorFromBoolean
-local refresh
+
+local function refresh()
+    local itemID = config.itemID
+    local color = BLACK
+    if itemID then
+        local _, duration, enabled = C_Item.GetItemCooldown(itemID)
+        local usable, noMana = C_Item.IsUsableItem(itemID)
+        local resourceColor = C_CurveUtil.EvaluateColorFromBoolean(noMana, BLACK, WHITE)
+        local usableColor = C_CurveUtil.EvaluateColorFromBoolean(usable, resourceColor, BLACK)
+        local cooldownColor = C_CurveUtil.EvaluateColorFromBoolean(duration == 0, usableColor, BLACK)
+        color = C_CurveUtil.EvaluateColorFromBoolean(enabled, cooldownColor, BLACK)
+    end
+    swatch:SetVertexColor(color:GetRGBA())
+end
+
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -8)
 label:SetText("单个物品 ID（留空清除）")
@@ -22,21 +36,25 @@ local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 4, -52)
 button:SetSize(140, 20)
 button:SetText("设置")
-local function apply()
+local function applySettings()
     local text = input:GetText():match("^%s*(.-)%s*$")
-    if text == "" then config.itemID = nil
+    if text == "" then
+        config.itemID = nil
     else
         local digits = text:match("^%d+$")
         local id = digits and tonumber(digits)
-        if not id or id < 1 or id > 2147483647 then status:SetText("请输入有效的单个 ID"); return end
+        if not id or id < 1 or id > 2147483647 then
+            status:SetText("请输入有效的单个 ID")
+            return
+        end
         config.itemID = id
     end
     status:SetText(config.itemID and "已设置" or "尚未设置")
     input:ClearFocus()
     refresh()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
 refresh = function()
@@ -45,18 +63,21 @@ refresh = function()
     if itemID then
         local _, duration, enabled = C_Item.GetItemCooldown(itemID)
         local usable, noMana = C_Item.IsUsableItem(itemID)
-        local resourceColor = evaluate(noMana, BLACK, WHITE)
-        local usableColor = evaluate(usable, resourceColor, BLACK)
-        local cooldownColor = evaluate(duration == 0, usableColor, BLACK)
-        color = evaluate(enabled, cooldownColor, BLACK)
+        local resourceColor = C_CurveUtil.EvaluateColorFromBoolean(noMana, BLACK, WHITE)
+        local usableColor = C_CurveUtil.EvaluateColorFromBoolean(usable, resourceColor, BLACK)
+        local cooldownColor = C_CurveUtil.EvaluateColorFromBoolean(duration == 0, usableColor, BLACK)
+        color = C_CurveUtil.EvaluateColorFromBoolean(enabled, cooldownColor, BLACK)
     end
     swatch:SetVertexColor(color:GetRGBA())
 end
 for _, event in ipairs({"PLAYER_ENTERING_WORLD", "BAG_UPDATE", "BAG_UPDATE_COOLDOWN", "SPELL_UPDATE_COOLDOWN"}) do frame:RegisterEvent(event) end
 frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
-local elapsed = -math.random()
-frame:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed >= 1 then elapsed = elapsed % 1; refresh() end
+local elapsedTime = -math.random()
+frame:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTime = elapsedTime + elapsed
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
+    end
 end)
 C_Timer.After(0, refresh)
