@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 12 项，等待 60 项。
+已完成 13 项，等待 59 项。
 
 ## 已完成
 
@@ -16,6 +16,7 @@
 - [x] `wow-pixel-player-group`
 - [x] `wow-pixel-absorb-threshold-damage`
 - [x] `wow-pixel-aura-duration`
+- [x] `wow-pixel-player-pet`
 
 ## 等待
 
@@ -57,7 +58,6 @@
 - [ ] `wow-pixel-party-status`
 - [ ] `wow-pixel-player-empowering`
 - [ ] `wow-pixel-player-moving`
-- [ ] `wow-pixel-player-pet`
 - [ ] `wow-pixel-player-self-target`
 - [ ] `wow-pixel-player-vehicle`
 - [ ] `wow-pixel-power-integer`
