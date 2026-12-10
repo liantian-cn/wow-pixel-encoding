@@ -1,4 +1,5 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 0.1
 if WowPixelCastInterruptibleDB == nil then WowPixelCastInterruptibleDB = {} end
 local config = WowPixelCastInterruptibleDB
 if config.unit == nil then config.unit = "target" end
@@ -6,7 +7,7 @@ local frame, settings, swatch = ns.CreatePixelFrame("施法可打断状态")
 SLASH_WOWPIXELCASTINTERRUPTIBLE1 = "/wpcastinterruptible"
 SlashCmdList.WOWPIXELCASTINTERRUPTIBLE = function() frame:Show() end
 swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
-local black, white = CreateColor(0, 0, 0, 1), CreateColor(1, 1, 1, 1)
+local BLACK, WHITE = CreateColor(0, 0, 0, 1), CreateColor(1, 1, 1, 1)
 local events = {
     "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_INTERRUPTED",
     "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET", "UNIT_SPELLCAST_DELAYED",
@@ -22,18 +23,22 @@ button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("切换目标／焦点")
 
 local function refresh()
-    local blocked = true
+    local notInterruptible = true
     if UnitExists(config.unit) then
-        local _, _, _, _, _, _, _, castBlocked, _, _, delayTime = UnitCastingInfo(config.unit)
+        local _, _, _, _, _, _, _, castNotInterruptible, _, _, delayTime = UnitCastingInfo(config.unit)
+        -- delayTime 和 empowered 用于判断是否存在施法或引导。
         if delayTime ~= nil then
-            blocked = castBlocked
+            notInterruptible = castNotInterruptible
         else
-            local _, _, _, _, _, _, channelBlocked, _, empowered = UnitChannelInfo(config.unit)
-            if empowered ~= nil then blocked = channelBlocked end
+            local _, _, _, _, _, _, channelNotInterruptible, _, empowered = UnitChannelInfo(config.unit)
+            if empowered ~= nil then
+                notInterruptible = channelNotInterruptible
+            end
         end
     end
-    if not issecretvalue(blocked) and blocked == nil then blocked = true end
-    local color = C_CurveUtil.EvaluateColorFromBoolean(blocked, black, white)
+    -- 只为普通 nil 补黑色，秘密布尔直接交给颜色 API。
+    if not issecretvalue(notInterruptible) and notInterruptible == nil then notInterruptible = true end
+    local color = C_CurveUtil.EvaluateColorFromBoolean(notInterruptible, BLACK, WHITE)
     swatch:SetVertexColor(color:GetRGBA())
 end
 
@@ -51,11 +56,11 @@ button:SetScript("OnClick", function()
 end)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
-local elapsedTime = -math.random() * 0.1
+local elapsedTime = -math.random() * UPDATE_INTERVAL
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 0.1 then
-        elapsedTime = elapsedTime % 0.1
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
         refresh()
     end
 end)
