@@ -6,22 +6,22 @@ local frame, settings, swatch = ns.CreatePixelFrame("单位是否敌对")
 SLASH_WOWPIXELUNITENEMY1 = "/wpuitenemy"
 SlashCmdList.WOWPIXELUNITENEMY = function() frame:Show() end
 swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
-local black, white = CreateColor(0, 0, 0, 1), CreateColor(1, 1, 1, 1)
+local BLACK, WHITE = CreateColor(0, 0, 0, 1), CreateColor(1, 1, 1, 1)
+local function refresh()
+    local isEnemy = false
+    if UnitExists(config.unit) then
+        isEnemy = UnitIsEnemy("player", config.unit)
+    end
+    local color = C_CurveUtil.EvaluateColorFromBoolean(isEnemy, WHITE, BLACK)
+    swatch:SetVertexColor(color:GetRGBA())
+end
+
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -4)
 local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 3, -25)
 button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("切换目标／焦点")
-
-local function refresh()
-    local result = false
-    if UnitExists(config.unit) then
-        result = UnitIsEnemy("player", config.unit)
-    end
-    local color = C_CurveUtil.EvaluateColorFromBoolean(result, white, black)
-    swatch:SetVertexColor(color:GetRGBA())
-end
 
 local function selectUnit()
     label:SetText(config.unit == "target" and "当前：目标" or "当前：焦点")
