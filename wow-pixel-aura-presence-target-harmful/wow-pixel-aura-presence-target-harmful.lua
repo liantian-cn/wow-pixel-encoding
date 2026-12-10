@@ -6,6 +6,40 @@ local config = WowPixelAuraPresenceTargetHarmfulDB
 local frame, settings, swatch = ns.CreatePixelFrame("目标自身减益是否存在")
 swatch:SetColorTexture(0, 0, 0, 1)
 
+local container
+local function buildCandidateFilters()
+    local includeSpellIDs = {}
+    for _, id in ipairs(config.auraIDs) do includeSpellIDs[id] = true end
+    return { includeSpellIDs = includeSpellIDs }
+end
+
+local function refresh()
+    if not container then return end
+    container:SetShown(UnitExists(UNIT_TOKEN) and not UnitCanAssist("player", UNIT_TOKEN, true, true))
+    container:UpdateAllAuras()
+end
+
+local function initializeAuraSlot()
+    container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
+    container:SetAllPoints(swatch)
+    container:SetFrameLevel(frame:GetFrameLevel() + 2)
+    container:SetUnit(UNIT_TOKEN)
+    -- 原生槽位用同一组候选匹配光环，命中时显示白色覆盖层。
+    container:AddAuraSlot("aura", "HARMFUL|PLAYER", {
+        candidateFilters = buildCandidateFilters(),
+        initializeFrame = function(auraFrame)
+            auraFrame:SetSize(DISPLAY_WIDTH, DISPLAY_HEIGHT)
+            auraFrame:SetPoint("TOPLEFT", container, "TOPLEFT")
+            auraFrame:SetFrameLevel(container:GetFrameLevel() + 1)
+            local overlay = auraFrame:CreateTexture(nil, "OVERLAY")
+            overlay:SetAllPoints(auraFrame)
+            overlay:SetTexture("Interface\\Buttons\\WHITE8X8")
+            overlay:SetVertexColor(1, 1, 1, 1)
+        end,
+    })
+    refresh()
+end
+
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -4)
 label:SetWidth(settings:GetWidth() - 8)
@@ -27,40 +61,7 @@ hint:SetWidth(settings:GetWidth() - 8)
 hint:SetJustifyH("LEFT")
 hint:SetText("多个 ID 匹配首个光环。")
 
-local container
-local function filters()
-    local includeSpellIDs = {}
-    for _, id in ipairs(config.auraIDs) do includeSpellIDs[id] = true end
-    return { includeSpellIDs = includeSpellIDs }
-end
-
-local function refresh()
-    if not container then return end
-    container:SetShown(UnitExists(UNIT_TOKEN) and not UnitCanAssist("player", UNIT_TOKEN, true, true))
-    container:UpdateAllAuras()
-end
-
-local function initialize()
-    container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
-    container:SetAllPoints(swatch)
-    container:SetFrameLevel(frame:GetFrameLevel() + 2)
-    container:SetUnit(UNIT_TOKEN)
-    container:AddAuraSlot("aura", "HARMFUL|PLAYER", {
-        candidateFilters = filters(),
-        initializeFrame = function(auraFrame)
-            auraFrame:SetSize(DISPLAY_WIDTH, DISPLAY_HEIGHT)
-            auraFrame:SetPoint("TOPLEFT", container, "TOPLEFT")
-            auraFrame:SetFrameLevel(container:GetFrameLevel() + 1)
-        local overlay = auraFrame:CreateTexture(nil, "OVERLAY")
-        overlay:SetAllPoints(auraFrame)
-        overlay:SetTexture("Interface\\Buttons\\WHITE8X8")
-        overlay:SetVertexColor(1, 1, 1, 1)
-        end,
-    })
-    refresh()
-end
-
-local function apply()
+local function applySettings()
     local ids = {}
     local text = input:GetText():gsub("，", ",")
     if text:match("^%s*$") then
@@ -78,12 +79,12 @@ local function apply()
         config.auraIDs = ids
     end
     hint:SetText("多个 ID 匹配首个光环。")
-    if container then container:SetAuraSlotCandidateFilters("aura", filters()) end
+    if container then container:SetAuraSlotCandidateFilters("aura", buildCandidateFilters()) end
     refresh()
     input:ClearFocus()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -91,4 +92,4 @@ eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 eventFrame:RegisterUnitEvent("UNIT_FACTION", "player", UNIT_TOKEN)
 eventFrame:RegisterUnitEvent("UNIT_FLAGS", UNIT_TOKEN)
 eventFrame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
-C_Timer.After(0, initialize)
+C_Timer.After(0, initializeAuraSlot)
