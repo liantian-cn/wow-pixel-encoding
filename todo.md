@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 35 项，等待 37 项。
+已完成 36 项，等待 36 项。
 
 ## 已完成
 
@@ -39,6 +39,7 @@
 - [x] `wow-pixel-spec-protection-holy-armaments`
 - [x] `wow-pixel-party-auras-helpful`
 - [x] `wow-pixel-spell-usable`
+- [x] `wow-pixel-aura-stacks-statusbar-target`
 
 ## 等待
 
@@ -53,7 +54,6 @@
 - [ ] `wow-pixel-aura-presence-target-harmful`
 - [ ] `wow-pixel-aura-presence-target-helpful`
 - [ ] `wow-pixel-aura-stacks-statusbar-focus`
-- [ ] `wow-pixel-aura-stacks-statusbar-target`
 - [ ] `wow-pixel-cast-time`
 - [ ] `wow-pixel-encounter-state-cast-time`
 - [ ] `wow-pixel-encounter-state-id`
