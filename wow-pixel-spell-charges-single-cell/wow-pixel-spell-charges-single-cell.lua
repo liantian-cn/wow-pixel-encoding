@@ -1,10 +1,62 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 1
 local TITLE = "技能充能单格"
 local DB_KEY = "wow-pixel-spell-charges-single-cell-db"
 if WowPixelSpellChargesSingleCellDB == nil then WowPixelSpellChargesSingleCellDB = {} end
 if WowPixelSpellChargesSingleCellDB[DB_KEY] == nil then WowPixelSpellChargesSingleCellDB[DB_KEY] = { spellIDs = {}, knownSpellIDs = {} } end
 local config = WowPixelSpellChargesSingleCellDB[DB_KEY]
 local frame, settings, swatch = ns.CreatePixelFrame(TITLE)
+local status
+local selectedSpellID
+swatch:SetColorTexture(0, 0, 0, 1)
+local canvas = CreateFrame("Frame", nil, swatch:GetParent())
+canvas:SetAllPoints(swatch)
+canvas:SetClipsChildren(true)
+local text = canvas:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+text:SetPoint("CENTER", canvas, "CENTER")
+text:SetJustifyH("CENTER")
+text:SetJustifyV("MIDDLE")
+text:SetFontHeight(88)
+text:SetTextColor(1, 1, 1, 1)
+text:SetShadowOffset(0, 0)
+text:SetFixedColor(false)
+local CHARACTER = "█"
+local function selectSpell()
+    selectedSpellID = nil
+    for _, candidateSpellID in ipairs(config.spellIDs) do
+        local known = C_SpellBook.IsSpellInSpellBook(candidateSpellID) or C_SpellBook.IsSpellKnown(candidateSpellID)
+        local proxySpellID = config.knownSpellIDs[candidateSpellID]
+        if not known and proxySpellID then
+            known = C_SpellBook.IsSpellInSpellBook(proxySpellID) or C_SpellBook.IsSpellKnown(proxySpellID)
+        end
+        if known then
+            -- 代理只用于确认候选已知，读取充能仍用候选 ID。
+            selectedSpellID = candidateSpellID
+            break
+        end
+    end
+    if selectedSpellID then
+        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedSpellID) or "名称暂不可用"))
+    elseif #config.spellIDs > 0 then
+        status:SetText("未找到已知候选")
+    else
+        status:SetText("尚未设置技能")
+    end
+end
+local function refresh()
+    if selectedSpellID == nil then
+        text:SetText("|cFF000000█|r")
+        return
+    end
+    local info = C_Spell.GetSpellCharges(selectedSpellID)
+    if info == nil then
+        text:SetText("|cFF000000█|r")
+        return
+    end
+    local currentCharges = info.currentCharges
+    if not issecretvalue(currentCharges) and currentCharges == nil then currentCharges = 0 end
+    text:SetText(string.format("|cFF%02X%02X%02X%s|r", currentCharges, currentCharges, currentCharges, CHARACTER))
+end
 local function caption(y, text)
     local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("TOPLEFT", 4, y)
@@ -33,49 +85,10 @@ local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 3, -90)
 button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("设置")
-local status = caption(-116, "")
+status = caption(-116, "")
 local hint = caption(-150, "按顺序选择首个已知候选。")
-local selectedID
-swatch:SetColorTexture(0, 0, 0, 1)
-local canvas = CreateFrame("Frame", nil, swatch:GetParent())
-canvas:SetAllPoints(swatch)
-canvas:SetClipsChildren(true)
-local text = canvas:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-text:SetPoint("CENTER", canvas, "CENTER")
-text:SetJustifyH("CENTER")
-text:SetJustifyV("MIDDLE")
-text:SetFontHeight(88)
-text:SetTextColor(1, 1, 1, 1)
-text:SetShadowOffset(0, 0)
-text:SetFixedColor(false)
-local CHARACTER = "█"
-local function selectSpell()
-    selectedID = nil
-    for _, id in ipairs(config.spellIDs) do
-        local known = C_SpellBook.IsSpellInSpellBook(id) or C_SpellBook.IsSpellKnown(id)
-        local knownID = config.knownSpellIDs[id]
-        if not known and knownID then
-            known = C_SpellBook.IsSpellInSpellBook(knownID) or C_SpellBook.IsSpellKnown(knownID)
-        end
-        if known then selectedID = id; break end
-    end
-    if selectedID then
-        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedID) or "名称暂不可用"))
-    elseif #config.spellIDs > 0 then
-        status:SetText("未找到已知候选")
-    else
-        status:SetText("尚未设置技能")
-    end
-end
-local function refresh()
-    if selectedID == nil then text:SetText("|cFF000000█|r"); return end
-    local info = C_Spell.GetSpellCharges(selectedID)
-    if info == nil then text:SetText("|cFF000000█|r"); return end
-    local value = info.currentCharges
-    if not issecretvalue(value) and value == nil then value = 0 end
-    text:SetText(string.format("|cFF%02X%02X%02X%s|r", value, value, value, CHARACTER))
-end
-local function apply()
+
+local function applySettings()
     local ids = {}
     local raw = input:GetText():gsub("，", ",")
     for item in raw:gmatch("[^,]+") do
@@ -83,17 +96,21 @@ local function apply()
         local id = digits and tonumber(digits)
         if id and id >= 1 and id <= 2147483647 then ids[#ids + 1] = id end
     end
-    if #ids == 0 then hint:SetText("没有有效技能 ID，设置未更改。"); return end
+    if #ids == 0 then
+        hint:SetText("没有有效技能 ID，设置未更改。")
+        return
+    end
     local knownIDs = {}
     local proxyText = proxy:GetText():gsub("，", ",")
     for item in proxyText:gmatch("[^,]+") do
-        local a, b = item:match("^%s*(%d+)%s*:%s*(%d+)%s*$")
-        a, b = tonumber(a), tonumber(b)
-        if not a or not b or a < 1 or b < 1 or a > 2147483647 or b > 2147483647 then
+        local readSpellID, proxySpellID = item:match("^%s*(%d+)%s*:%s*(%d+)%s*$")
+        readSpellID, proxySpellID = tonumber(readSpellID), tonumber(proxySpellID)
+        if not readSpellID or not proxySpellID or readSpellID < 1 or proxySpellID < 1
+            or readSpellID > 2147483647 or proxySpellID > 2147483647 then
             hint:SetText("代理格式应为读取ID:代理ID。")
             return
         end
-        knownIDs[a] = b
+        knownIDs[readSpellID] = proxySpellID
     end
     config.knownSpellIDs = knownIDs
     proxy:ClearFocus()
@@ -103,8 +120,8 @@ local function apply()
     refresh()
     input:ClearFocus()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("SPELLS_CHANGED")
 frame:RegisterEvent("SPELL_UPDATE_CHARGES")
@@ -119,6 +136,12 @@ end)
 local elapsedTime = -math.random()
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 1 then elapsedTime = elapsedTime % 1; refresh() end
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
+    end
 end)
-C_Timer.After(0, function() selectSpell(); refresh() end)
+C_Timer.After(0, function()
+    selectSpell()
+    refresh()
+end)
