@@ -36,6 +36,9 @@ button:SetScript("OnClick", apply)
 input:SetScript("OnEnterPressed", apply)
 -- 按属性分组，每组依次输出 party1 至 party4。
 local CELL = 4
+local RANGE_UPDATE_INTERVAL = 0.1
+local STATUS_UPDATE_INTERVAL = 2
+local USE_PREDICTED_HEALTH = true
 local UNITS = { "party1", "party2", "party3", "party4" }
 local FIELDS = { "exists", "alive", "connected", "can_assist", "health_pct",
     "role", "class_id", "in_range", "damage_absorb_present", "heal_absorb_present" }
@@ -67,39 +70,48 @@ for fieldIndex, field in ipairs(FIELDS) do
         slots[#slots + 1] = slot
     end
 end
-local function Boolean(value)
+local function colorFromBoolean(value)
     if not issecretvalue(value) and value == nil then value = false end
     return C_CurveUtil.EvaluateColorFromBoolean(value, WHITE, BLACK)
 end
-local function Number(value)
+local function colorFromCode(value)
     if issecretvalue(value) or value == nil then value = 0 end
     local gray = value / 255
     return CreateColor(gray, gray, gray, 1)
 end
-local function Refresh(onlyField)
+local function refresh(onlyField)
     for _, slot in ipairs(slots) do
         local unit, field = slot.unit, slot.field
         if not onlyField or field == onlyField then
             local color = BLACK
             if not UnitExists(unit) then
                 if slot.bar then slot.bar:SetValue(0) end
-            elseif field == "exists" then color = WHITE
+            elseif field == "exists" then
+                color = WHITE
             elseif field == "alive" then
                 color = C_CurveUtil.EvaluateColorFromBoolean(UnitIsDeadOrGhost(unit), BLACK, WHITE)
-            elseif field == "connected" then color = Boolean(UnitIsConnected(unit))
-            elseif field == "can_assist" then color = Boolean(UnitCanAssist("player", unit))
-            elseif field == "health_pct" then color = UnitHealthPercent(unit, true, healthCurve)
-            elseif field == "in_range" then if config.spellID then color = Boolean(C_Spell.IsSpellInRange(config.spellID, unit)) end
+            elseif field == "connected" then
+                color = colorFromBoolean(UnitIsConnected(unit))
+            elseif field == "can_assist" then
+                color = colorFromBoolean(UnitCanAssist("player", unit))
+            elseif field == "health_pct" then
+                color = UnitHealthPercent(unit, USE_PREDICTED_HEALTH, healthCurve)
+            elseif field == "in_range" then
+                if config.spellID then
+                    color = colorFromBoolean(C_Spell.IsSpellInRange(config.spellID, unit))
+                end
             elseif field == "role" then
                 local role = UnitGroupRolesAssigned(unit)
                 local value = 5
                 if not issecretvalue(role) then value = ({ TANK = 1, HEALER = 2, DAMAGER = 3 })[role] or 5 end
-                color = Number(value)
+                color = colorFromCode(value)
             elseif field == "class_id" then
                 local _, _, classID = UnitClass(unit)
-                color = Number(classID)
-            elseif field == "damage_absorb_present" then slot.bar:SetValue(UnitGetTotalAbsorbs(unit))
-            elseif field == "heal_absorb_present" then slot.bar:SetValue(UnitGetTotalHealAbsorbs(unit))
+                color = colorFromCode(classID)
+            elseif field == "damage_absorb_present" then
+                slot.bar:SetValue(UnitGetTotalAbsorbs(unit))
+            elseif field == "heal_absorb_present" then
+                slot.bar:SetValue(UnitGetTotalHealAbsorbs(unit))
             end
             slot.texture:SetColorTexture(color:GetRGBA())
         end
@@ -114,12 +126,21 @@ local pending = false
 events:SetScript("OnEvent", function()
     if pending then return end
     pending = true
-    C_Timer.After(0, function() pending = false; Refresh() end)
+    C_Timer.After(0, function()
+        pending = false
+        refresh()
+    end)
 end)
-local rangeElapsed, stateElapsed = 0, 0
+local rangeElapsedTime, statusElapsedTime = 0, 0
 events:SetScript("OnUpdate", function(_, delta)
-    rangeElapsed, stateElapsed = rangeElapsed + delta, stateElapsed + delta
-    if rangeElapsed >= 0.1 then rangeElapsed = rangeElapsed % 0.1; Refresh("in_range") end
-    if stateElapsed >= 2 then stateElapsed = stateElapsed % 2; Refresh() end
+    rangeElapsedTime, statusElapsedTime = rangeElapsedTime + delta, statusElapsedTime + delta
+    if rangeElapsedTime >= RANGE_UPDATE_INTERVAL then
+        rangeElapsedTime = rangeElapsedTime % RANGE_UPDATE_INTERVAL
+        refresh("in_range")
+    end
+    if statusElapsedTime >= STATUS_UPDATE_INTERVAL then
+        statusElapsedTime = statusElapsedTime % STATUS_UPDATE_INTERVAL
+        refresh()
+    end
 end)
-C_Timer.After(0, Refresh)
+C_Timer.After(0, refresh)
