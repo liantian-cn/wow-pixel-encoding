@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 59 项，等待 13 项。
+已完成 60 项，等待 12 项。
 
 ## 已完成
 
@@ -63,10 +63,10 @@
 - [x] `wow-pixel-keyboard-focus`
 - [x] `wow-pixel-party-absorb-valuebar-heal`
 - [x] `wow-pixel-party-cast-target`
+- [x] `wow-pixel-player-empowering`
 
 ## 等待
 
-- [ ] `wow-pixel-player-empowering`
 - [ ] `wow-pixel-player-self-target`
 - [ ] `wow-pixel-player-vehicle`
 - [ ] `wow-pixel-primary-power`

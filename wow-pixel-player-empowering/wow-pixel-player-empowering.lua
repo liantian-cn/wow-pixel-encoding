@@ -1,63 +1,49 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 1
 if WowPixelPlayerEmpoweringDB == nil then WowPixelPlayerEmpoweringDB = {} end
-local frame, settings, swatch = ns.CreatePixelFrame("玩家蓄力施法")
+local frame, _, swatch = ns.CreatePixelFrame("玩家蓄力施法")
 SLASH_WOWPIXELPLAYEREMPOWERING1 = "/wpplayerempowering"
 SlashCmdList.WOWPIXELPLAYEREMPOWERING = function() frame:Show() end
 local BLACK = CreateColor(0, 0, 0, 1)
 local WHITE = CreateColor(1, 1, 1, 1)
-local output = swatch
-output:SetTexture("Interface\\Buttons\\WHITE8X8")
-output:SetVertexColor(0, 0, 0, 1)
-local random = math.random
+swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
+swatch:SetVertexColor(0, 0, 0, 1)
 
-local CreateFrame = CreateFrame
-local After = C_Timer.After
-local UnitChannelInfo = UnitChannelInfo
-local EvaluateColorFromBoolean = C_CurveUtil.EvaluateColorFromBoolean
 
-local eventFrame = frame
-
-local function Refresh()
-    if not output then return end
+local function refresh()
+    -- 第 9 个引导返回值表示是否为蓄力施法。
     local _, _, _, _, _, _, _, _, empowered = UnitChannelInfo("player")
 
     if empowered == nil then empowered = false end
-    local color = EvaluateColorFromBoolean(empowered, WHITE, BLACK)
-    output:SetVertexColor((color):GetRGBA())
+    local color = C_CurveUtil.EvaluateColorFromBoolean(empowered, WHITE, BLACK)
+    swatch:SetVertexColor(color:GetRGBA())
 end
 
-local function Initialize()
-
-    Refresh()
-end
-
-eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_FAILED", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_DELAYED", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_UPDATE", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_START", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_STOP", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_UPDATE", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTIBLE", "player")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "player")
-eventFrame:SetScript("OnEvent", function(_, event)
-    After(0, function()
-        Refresh()
-    end)
+frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_FAILED", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_DELAYED", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_UPDATE", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_START", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_STOP", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_EMPOWER_UPDATE", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTIBLE", "player")
+frame:RegisterUnitEvent("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "player")
+frame:SetScript("OnEvent", function()
+    C_Timer.After(0, refresh)
 end)
-local elapsedTime = -random()
-eventFrame:SetScript("OnUpdate", function(_, elapsed)
+local elapsedTime = -math.random()
+frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 1 then
-        elapsedTime = elapsedTime % 1
-        Refresh()
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
     end
 end)
-C_Timer.After(0, Initialize)
+C_Timer.After(0, refresh)
