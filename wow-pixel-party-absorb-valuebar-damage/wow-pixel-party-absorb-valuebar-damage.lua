@@ -1,9 +1,10 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 2
 WowPixelPartyAbsorbValuebarDamageDB = WowPixelPartyAbsorbValuebarDamageDB or { player = false }
 local config = WowPixelPartyAbsorbValuebarDamageDB
-local frame, settings, display = ns.CreatePixelFrame("伤害吸收比例")
+local frame, settings, swatch = ns.CreatePixelFrame("伤害吸收比例")
 local CELL, CONTENT_CELLS = 4, 5
-local canvas = CreateFrame("Frame", nil, display)
+local canvas = CreateFrame("Frame", nil, swatch)
 canvas:SetPoint("CENTER")
 local entries = {}
 for index = 1, 4 do
@@ -33,8 +34,9 @@ local function refresh()
                 entry.bar:SetValue(0)
             else
                 local amount = UnitGetTotalAbsorbs(unit)
-                local maximum = UnitHealthMax(unit)
-                entry.bar:SetMinMaxValues(0, maximum)
+                -- 白条以单位最大生命为量程，吸收量直接交给状态条。
+                local maximumHealth = UnitHealthMax(unit)
+                entry.bar:SetMinMaxValues(0, maximumHealth)
                 entry.bar:SetValue(amount)
             end
         end
@@ -46,7 +48,7 @@ check:SetSize(24, 24)
 local label = check:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("LEFT", check, "RIGHT", 2, 0)
 label:SetText("仅显示玩家")
-local function layout()
+local function updateLayout()
     check:SetChecked(config.player)
     canvas:SetSize((config.player and 1 or 4) * (CONTENT_CELLS + 1) * CELL, CELL)
     for index, entry in ipairs(entries) do
@@ -56,7 +58,7 @@ local function layout()
 end
 check:SetScript("OnClick", function(self)
     config.player = self:GetChecked() == true
-    layout()
+    updateLayout()
 end)
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "GROUP_ROSTER_UPDATE", "GROUP_JOINED", "GROUP_LEFT", "GROUP_FORMED",
     "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_HEAL_PREDICTION", "UNIT_ABSORB_AMOUNT_CHANGED", "UNIT_HEAL_ABSORB_AMOUNT_CHANGED" }) do
@@ -66,12 +68,18 @@ local pending = false
 frame:SetScript("OnEvent", function()
     if pending then return end
     pending = true
-    C_Timer.After(0, function() pending = false; refresh() end)
+    C_Timer.After(0, function()
+        pending = false
+        refresh()
+    end)
 end)
-local elapsed = 0
-frame:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed >= 2 then elapsed = elapsed % 2; refresh() end
+local elapsedTime = 0
+frame:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTime = elapsedTime + elapsed
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
+    end
 end)
-layout()
+updateLayout()
 C_Timer.After(0, refresh)
