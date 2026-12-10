@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 23 项，等待 49 项。
+已完成 24 项，等待 48 项。
 
 ## 已完成
 
@@ -27,6 +27,7 @@
 - [x] `wow-pixel-cast-interruptible`
 - [x] `wow-pixel-aura-stacks-single-cell-player`
 - [x] `wow-pixel-unit-alive`
+- [x] `wow-pixel-encounter-state-target`
 
 ## 等待
 
@@ -47,7 +48,6 @@
 - [ ] `wow-pixel-cast-time`
 - [ ] `wow-pixel-encounter-state-cast-time`
 - [ ] `wow-pixel-encounter-state-id`
-- [ ] `wow-pixel-encounter-state-target`
 - [ ] `wow-pixel-item-cooldown`
 - [ ] `wow-pixel-item-usable-ready-id`
 - [ ] `wow-pixel-keyboard-focus`
