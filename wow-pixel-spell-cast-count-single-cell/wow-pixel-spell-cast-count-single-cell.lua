@@ -1,10 +1,51 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 1
 local TITLE = "技能可施法次数单格"
 local DB_KEY = "wow-pixel-spell-cast-count-single-cell-db"
 if WowPixelSpellCastCountSingleCellDB == nil then WowPixelSpellCastCountSingleCellDB = {} end
 if WowPixelSpellCastCountSingleCellDB[DB_KEY] == nil then WowPixelSpellCastCountSingleCellDB[DB_KEY] = { spellIDs = {} } end
 local config = WowPixelSpellCastCountSingleCellDB[DB_KEY]
 local frame, settings, swatch = ns.CreatePixelFrame(TITLE)
+local status
+local selectedSpellID
+swatch:SetColorTexture(0, 0, 0, 1)
+local canvas = CreateFrame("Frame", nil, swatch:GetParent())
+canvas:SetAllPoints(swatch)
+canvas:SetClipsChildren(true)
+local text = canvas:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+text:SetPoint("CENTER", canvas, "CENTER")
+text:SetJustifyH("CENTER")
+text:SetJustifyV("MIDDLE")
+text:SetFontHeight(88)
+text:SetTextColor(1, 1, 1, 1)
+text:SetShadowOffset(0, 0)
+text:SetFixedColor(false)
+local CHARACTER = "█"
+local function selectSpell()
+    selectedSpellID = nil
+    for _, candidateSpellID in ipairs(config.spellIDs) do
+        if C_SpellBook.IsSpellInSpellBook(candidateSpellID) then
+            selectedSpellID = candidateSpellID
+            break
+        end
+    end
+    if selectedSpellID then
+        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedSpellID) or "名称暂不可用"))
+    elseif #config.spellIDs > 0 then
+        status:SetText("未找到已知候选")
+    else
+        status:SetText("尚未设置技能")
+    end
+end
+local function refresh()
+    if selectedSpellID == nil then
+        text:SetText("|cFF000000█|r")
+        return
+    end
+    local castCount = C_Spell.GetSpellCastCount(selectedSpellID)
+    if not issecretvalue(castCount) and castCount == nil then castCount = 0 end
+    text:SetText(string.format("|cFF%02X%02X%02X%s|r", castCount, castCount, castCount, CHARACTER))
+end
 local function caption(y, text)
     local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("TOPLEFT", 4, y)
@@ -24,43 +65,10 @@ local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 3, -90)
 button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("设置")
-local status = caption(-116, "")
+status = caption(-116, "")
 local hint = caption(-150, "按顺序选择首个已知候选。")
-local selectedID
-swatch:SetColorTexture(0, 0, 0, 1)
-local canvas = CreateFrame("Frame", nil, swatch:GetParent())
-canvas:SetAllPoints(swatch)
-canvas:SetClipsChildren(true)
-local text = canvas:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-text:SetPoint("CENTER", canvas, "CENTER")
-text:SetJustifyH("CENTER")
-text:SetJustifyV("MIDDLE")
-text:SetFontHeight(88)
-text:SetTextColor(1, 1, 1, 1)
-text:SetShadowOffset(0, 0)
-text:SetFixedColor(false)
-local CHARACTER = "█"
-local function selectSpell()
-    selectedID = nil
-    for _, id in ipairs(config.spellIDs) do
-        if C_SpellBook.IsSpellInSpellBook(id) then selectedID = id; break end
-    end
-    if selectedID then
-        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedID) or "名称暂不可用"))
-    elseif #config.spellIDs > 0 then
-        status:SetText("未找到已知候选")
-    else
-        status:SetText("尚未设置技能")
-    end
-end
-local function refresh()
-    if selectedID == nil then text:SetText("|cFF000000█|r"); return end
-    local value = C_Spell.GetSpellCastCount(selectedID)
 
-    if not issecretvalue(value) and value == nil then value = 0 end
-    text:SetText(string.format("|cFF%02X%02X%02X%s|r", value, value, value, CHARACTER))
-end
-local function apply()
+local function applySettings()
     local ids = {}
     local raw = input:GetText():gsub("，", ",")
     for item in raw:gmatch("[^,]+") do
@@ -68,15 +76,18 @@ local function apply()
         local id = digits and tonumber(digits)
         if id and id >= 1 and id <= 2147483647 then ids[#ids + 1] = id end
     end
-    if #ids == 0 then hint:SetText("没有有效技能 ID，设置未更改。"); return end
+    if #ids == 0 then
+        hint:SetText("没有有效技能 ID，设置未更改。")
+        return
+    end
     config.spellIDs = ids
     hint:SetText("按顺序选择首个已知候选。")
     selectSpell()
     refresh()
     input:ClearFocus()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("SPELLS_CHANGED")
 frame:RegisterEvent("SPELL_UPDATE_CHARGES")
@@ -91,6 +102,12 @@ end)
 local elapsedTime = -math.random()
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 1 then elapsedTime = elapsedTime % 1; refresh() end
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
+    end
 end)
-C_Timer.After(0, function() selectSpell(); refresh() end)
+C_Timer.After(0, function()
+    selectSpell()
+    refresh()
+end)
