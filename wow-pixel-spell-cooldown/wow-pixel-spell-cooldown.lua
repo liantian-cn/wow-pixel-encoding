@@ -1,4 +1,5 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 0.1
 local TITLE = "技能冷却显示"
 local DB_KEY = "wow-pixel-spell-cooldown-db"
 -- TOC 先加载角色存档；仅在首次使用时创建默认设置。
@@ -16,6 +17,37 @@ remainingCurve:SetType(Enum.LuaCurveType.Linear)
 for _, point in ipairs({{0, 255}, {10, 155}, {30, 115}, {120, 25}, {245, 0}}) do
     local gray = point[2] / 255
     remainingCurve:AddPoint(point[1], CreateColor(gray, gray, gray, 1))
+end
+
+local status
+local selectedSpellID
+
+local function selectSpell()
+    selectedSpellID = nil
+    for _, id in ipairs(config.spellIDs) do
+        if C_SpellBook.IsSpellInSpellBook(id) then
+            selectedSpellID = id
+            break
+        end
+    end
+    if selectedSpellID then
+        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedSpellID) or "名称暂不可用"))
+    elseif #config.spellIDs > 0 then
+        status:SetText("未学会列表中的技能")
+    else
+        status:SetText("尚未设置技能")
+    end
+end
+
+local function refresh()
+    if selectedSpellID then
+        local duration = C_Spell.GetSpellCooldownDuration(selectedSpellID, config.ignoreGCD)
+        if duration then
+            swatch:SetVertexColor(duration:EvaluateRemainingDuration(remainingCurve):GetRGBA())
+            return
+        end
+    end
+    swatch:SetVertexColor(0, 0, 0, 1)
 end
 
 local function caption(y, text)
@@ -46,39 +78,9 @@ ignore:SetChecked(config.ignoreGCD)
 local ignoreLabel = ignore:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 ignoreLabel:SetPoint("LEFT", ignore, "RIGHT", 1, 0)
 ignoreLabel:SetText("忽略公共冷却（GCD）")
-local status = caption(-98, "")
+status = caption(-98, "")
 local hint = caption(-147, "按顺序选择首个已学会技能。")
-local selectedID
-
-local function selectSpell()
-    selectedID = nil
-    for _, id in ipairs(config.spellIDs) do
-        if C_SpellBook.IsSpellInSpellBook(id) then
-            selectedID = id
-            break
-        end
-    end
-    if selectedID then
-        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedID) or "名称暂不可用"))
-    elseif #config.spellIDs > 0 then
-        status:SetText("未学会列表中的技能")
-    else
-        status:SetText("尚未设置技能")
-    end
-end
-
-local function refresh()
-    if selectedID then
-        local duration = C_Spell.GetSpellCooldownDuration(selectedID, config.ignoreGCD)
-        if duration then
-            swatch:SetVertexColor(duration:EvaluateRemainingDuration(remainingCurve):GetRGBA())
-            return
-        end
-    end
-    swatch:SetVertexColor(0, 0, 0, 1)
-end
-
-local function apply()
+local function applySettings()
     local ids = {}
     local text = input:GetText():gsub("，", ",")
     for item in text:gmatch("[^,]+") do
@@ -99,8 +101,8 @@ local function apply()
     input:ClearFocus()
 end
 
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 ignore:SetScript("OnClick", function(self)
     config.ignoreGCD = self:GetChecked() == true
     refresh()
@@ -114,11 +116,12 @@ frame:SetScript("OnEvent", function(_, event)
     if event ~= "SPELL_UPDATE_COOLDOWN" then selectSpell() end
     refresh()
 end)
+-- 即使没有冷却事件，剩余时间也会变化。
 local elapsedTime = 0
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 0.1 then
-        elapsedTime = elapsedTime % 0.1
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
         refresh()
     end
 end)
