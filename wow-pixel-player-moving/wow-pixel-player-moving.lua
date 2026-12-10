@@ -1,47 +1,33 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 0.1
 if WowPixelPlayerMovingDB == nil then WowPixelPlayerMovingDB = {} end
-local frame, settings, swatch = ns.CreatePixelFrame("玩家移动状态")
+local frame, _, swatch = ns.CreatePixelFrame("玩家移动状态")
 SLASH_WOWPIXELPLAYERMOVING1 = "/wpplayermoving"
 SlashCmdList.WOWPIXELPLAYERMOVING = function() frame:Show() end
 local BLACK = CreateColor(0, 0, 0, 1)
 local WHITE = CreateColor(1, 1, 1, 1)
-local output = swatch
-output:SetTexture("Interface\\Buttons\\WHITE8X8")
-output:SetVertexColor(0, 0, 0, 1)
-local random = math.random
+swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
+swatch:SetVertexColor(0, 0, 0, 1)
 
-local CreateFrame = CreateFrame
-local After = C_Timer.After
-local EvaluateColorFromBoolean = C_CurveUtil.EvaluateColorFromBoolean
-local IsPlayerMoving = IsPlayerMoving
-
-local eventFrame = frame
-
-local function Update()
-    if not output then return end
-    local color = EvaluateColorFromBoolean(IsPlayerMoving(), WHITE, BLACK)
-    output:SetVertexColor((color):GetRGBA())
+local function refresh()
+    local color = C_CurveUtil.EvaluateColorFromBoolean(IsPlayerMoving(), WHITE, BLACK)
+    swatch:SetVertexColor(color:GetRGBA())
 end
 
-local function Initialize()
+frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+frame:RegisterEvent("PLAYER_STARTED_MOVING")
+frame:RegisterEvent("PLAYER_STOPPED_MOVING")
 
-    Update()
-end
-
-eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-eventFrame:RegisterEvent("PLAYER_STARTED_MOVING")
-eventFrame:RegisterEvent("PLAYER_STOPPED_MOVING")
-
-eventFrame:SetScript("OnEvent", function()
-    After(0, Update)
+frame:SetScript("OnEvent", function()
+    C_Timer.After(0, refresh)
 end)
 
-local elapsedTime = -random() * 0.1
-eventFrame:SetScript("OnUpdate", function(_, elapsed)
+local elapsedTime = -math.random() * UPDATE_INTERVAL
+frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 0.1 then
-        elapsedTime = elapsedTime % 0.1
-        Update()
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
     end
 end)
-C_Timer.After(0, Initialize)
+C_Timer.After(0, refresh)

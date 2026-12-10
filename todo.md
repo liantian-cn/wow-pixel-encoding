@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 29 项，等待 43 项。
+已完成 30 项，等待 42 项。
 
 ## 已完成
 
@@ -33,6 +33,7 @@
 - [x] `wow-pixel-aura-dispellable-focus`
 - [x] `wow-pixel-party-absorb-valuebar-damage`
 - [x] `wow-pixel-spell-known`
+- [x] `wow-pixel-player-moving`
 
 ## 等待
 
@@ -61,7 +62,6 @@
 - [ ] `wow-pixel-party-auras-helpful`
 - [ ] `wow-pixel-party-cast-target`
 - [ ] `wow-pixel-player-empowering`
-- [ ] `wow-pixel-player-moving`
 - [ ] `wow-pixel-player-self-target`
 - [ ] `wow-pixel-player-vehicle`
 - [ ] `wow-pixel-power-percent`
