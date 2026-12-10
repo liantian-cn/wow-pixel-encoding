@@ -1,4 +1,5 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 0.1
 if WowPixelCastTimeDB == nil then WowPixelCastTimeDB = {} end
 local config = WowPixelCastTimeDB
 if config.unit == nil then config.unit = "player" end
@@ -10,26 +11,28 @@ SlashCmdList.WOWPIXELCASTTIME = function()
     if frame:IsShown() then frame:Hide() else frame:Show() end
 end
 
-local black = CreateColor(0, 0, 0, 1)
-local curve = C_CurveUtil.CreateColorCurve()
-curve:SetType(Enum.LuaCurveType.Linear)
-curve:AddPoint(0, black)
-curve:AddPoint(25.5, CreateColor(1, 1, 1, 1))
+local BLACK = CreateColor(0, 0, 0, 1)
+local timeCurve = C_CurveUtil.CreateColorCurve()
+timeCurve:SetType(Enum.LuaCurveType.Linear)
+timeCurve:AddPoint(0, BLACK)
+timeCurve:AddPoint(25.5, CreateColor(1, 1, 1, 1))
 
 local function refresh()
-    local color = black
+    local color = BLACK
     if UnitExists(config.unit) then
         local duration
+        -- delayTime 和 isEmpowered 分别标识施法和引导是否存在。
         if select(11, UnitCastingInfo(config.unit)) ~= nil then
             duration = UnitCastingDuration(config.unit)
         elseif select(9, UnitChannelInfo(config.unit)) ~= nil then
             duration = UnitChannelDuration(config.unit)
         end
+        -- 持续时间对象可能为秘密值，直接使用其曲线求值接口。
         if issecretvalue(duration) or duration ~= nil then
             if config.mode == "elapsed" then
-                color = duration:EvaluateElapsedDuration(curve)
+                color = duration:EvaluateElapsedDuration(timeCurve)
             else
-                color = duration:EvaluateRemainingDuration(curve)
+                color = duration:EvaluateRemainingDuration(timeCurve)
             end
         end
     end
@@ -91,10 +94,13 @@ end
 
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
-local elapsed = 0
-eventFrame:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed >= 0.1 then elapsed = elapsed % 0.1; refresh() end
+local elapsedTime = 0
+eventFrame:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTime = elapsedTime + elapsed
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
+        refresh()
+    end
 end)
 selectUnit(config.unit)
 C_Timer.After(0, refresh)
