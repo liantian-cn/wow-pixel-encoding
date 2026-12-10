@@ -1,20 +1,21 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 1
 WowPixelUnitAliveDB = WowPixelUnitAliveDB or { unit = "player" }
 local config = WowPixelUnitAliveDB
-local frame, settings, canvas = ns.CreatePixelFrame("单位是否存活")
-local output = canvas:CreateTexture(nil, "ARTWORK")
-output:SetAllPoints(canvas)
-output:SetTexture("Interface\\Buttons\\WHITE8X8")
-output:SetVertexColor(0, 0, 0, 1)
+local frame, settings, swatch = ns.CreatePixelFrame("单位是否存活")
+local lifeTexture = swatch:CreateTexture(nil, "ARTWORK")
+lifeTexture:SetAllPoints(swatch)
+lifeTexture:SetTexture("Interface\\Buttons\\WHITE8X8")
+lifeTexture:SetVertexColor(0, 0, 0, 1)
 local BLACK, WHITE = CreateColor(0, 0, 0, 1), CreateColor(1, 1, 1, 1)
-local evaluate = C_CurveUtil.EvaluateColorFromBoolean
 
 local function refresh()
-    local color = evaluate(UnitIsDeadOrGhost(config.unit), BLACK, WHITE)
+    local color = C_CurveUtil.EvaluateColorFromBoolean(UnitIsDeadOrGhost(config.unit), BLACK, WHITE)
+    -- 目标与焦点不存在时覆盖为黑色。
     if config.unit ~= "player" then
-        color = evaluate(UnitExists(config.unit), color, BLACK)
+        color = C_CurveUtil.EvaluateColorFromBoolean(UnitExists(config.unit), color, BLACK)
     end
-    output:SetVertexColor(color:GetRGBA())
+    lifeTexture:SetVertexColor(color:GetRGBA())
 end
 
 local status = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -48,8 +49,8 @@ frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
 local elapsedTime = -math.random()
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime >= 1 then
-        elapsedTime = elapsedTime % 1
+    if elapsedTime >= UPDATE_INTERVAL then
+        elapsedTime = elapsedTime % UPDATE_INTERVAL
         refresh()
     end
 end)

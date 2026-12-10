@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 22 项，等待 50 项。
+已完成 23 项，等待 49 项。
 
 ## 已完成
 
@@ -26,6 +26,7 @@
 - [x] `wow-pixel-party-status`
 - [x] `wow-pixel-cast-interruptible`
 - [x] `wow-pixel-aura-stacks-single-cell-player`
+- [x] `wow-pixel-unit-alive`
 
 ## 等待
 
@@ -74,7 +75,6 @@
 - [ ] `wow-pixel-spell-range`
 - [ ] `wow-pixel-spell-recharge-time`
 - [ ] `wow-pixel-spell-usable`
-- [ ] `wow-pixel-unit-alive`
 - [ ] `wow-pixel-unit-can-attack`
 - [ ] `wow-pixel-unit-combat`
 - [ ] `wow-pixel-unit-enemy`
