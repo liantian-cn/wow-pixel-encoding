@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 11 项，等待 61 项。
+已完成 12 项，等待 60 项。
 
 ## 已完成
 
@@ -15,6 +15,7 @@
 - [x] `wow-pixel-player-targeting-spell`
 - [x] `wow-pixel-player-group`
 - [x] `wow-pixel-absorb-threshold-damage`
+- [x] `wow-pixel-aura-duration`
 
 ## 等待
 
@@ -24,7 +25,6 @@
 - [ ] `wow-pixel-aura-dispellable-focus`
 - [ ] `wow-pixel-aura-dispellable-player`
 - [ ] `wow-pixel-aura-dispellable-target`
-- [ ] `wow-pixel-aura-duration`
 - [ ] `wow-pixel-aura-presence-focus-harmful`
 - [ ] `wow-pixel-aura-presence-focus-helpful`
 - [ ] `wow-pixel-aura-presence-player`

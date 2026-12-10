@@ -13,6 +13,57 @@ for _, point in ipairs({ {0, 0}, {15, 150}, {30, 180}, {60, 210}, {240, 255} }) 
     remainingCurve:AddPoint(point[1], CreateColor(gray, gray, gray, 1))
 end
 
+local container
+local function buildCandidateFilters()
+    local includeSpellIDs = {}
+    for _, id in ipairs(config.auraIDs) do includeSpellIDs[id] = true end
+    return { includeSpellIDs = includeSpellIDs }
+end
+
+local function refresh()
+    if not container then return end
+    container:UpdateAllAuras()
+end
+
+local function initializeAuraSlot()
+    container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
+    container:SetAllPoints(swatch)
+    container:SetFrameLevel(frame:GetFrameLevel() + 2)
+    container:SetUnit(UNIT_TOKEN)
+    container:AddAuraSlot("aura", "HELPFUL|PLAYER", {
+        candidateFilters = buildCandidateFilters(),
+        initializeFrame = function(auraFrame)
+            auraFrame:SetSize(DISPLAY_WIDTH, DISPLAY_HEIGHT)
+            auraFrame:SetPoint("TOPLEFT", container, "TOPLEFT")
+            auraFrame:SetFrameLevel(container:GetFrameLevel() + 1)
+            auraFrame:SetClipsChildren(true)
+            local background = auraFrame:CreateTexture(nil, "BACKGROUND")
+            background:SetAllPoints(auraFrame)
+            background:SetTexture("Interface\\Buttons\\WHITE8X8")
+            background:SetVertexColor(1, 1, 1, 1)
+            local text = auraFrame:CreateFontString(nil, "ARTWORK")
+            local fontPath = GameFontNormal:GetFont()
+            text:SetFont(fontPath, DISPLAY_HEIGHT * 3, "")
+            text:SetPoint("CENTER", auraFrame, "CENTER", 0, 0)
+            text:SetJustifyH("CENTER")
+            text:SetJustifyV("MIDDLE")
+            text:SetShadowOffset(0, 0)
+            text:SetShadowColor(0, 0, 0, 0)
+            text:SetTextColor(1, 1, 1, 1)
+            -- 字形保持固定，由原生绑定按剩余时间更新颜色。
+            local binding = C_DurationUtil.CreateDurationTextBinding()
+            binding:SetZeroDurationText("")
+            binding:SetExpiredText("█")
+            auraFrame:SetDurationText(text, {
+                binding = binding,
+                textFormat = { formatString = "█", components = {} },
+                textColor = { curve = remainingCurve, property = Enum.DurationTextBindingProperty.RemainingDuration },
+            })
+        end,
+    })
+    refresh()
+end
+
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -4)
 label:SetWidth(settings:GetWidth() - 8)
@@ -34,57 +85,7 @@ hint:SetWidth(settings:GetWidth() - 8)
 hint:SetJustifyH("LEFT")
 hint:SetText("多个 ID 匹配首个光环。")
 
-local container
-local function filters()
-    local includeSpellIDs = {}
-    for _, id in ipairs(config.auraIDs) do includeSpellIDs[id] = true end
-    return { includeSpellIDs = includeSpellIDs }
-end
-
-local function refresh()
-    if not container then return end
-    container:UpdateAllAuras()
-end
-
-local function initialize()
-    container = CreateFrame("AuraContainer", nil, frame, "CustomAuraContainerTemplate")
-    container:SetAllPoints(swatch)
-    container:SetFrameLevel(frame:GetFrameLevel() + 2)
-    container:SetUnit(UNIT_TOKEN)
-    container:AddAuraSlot("aura", "HELPFUL|PLAYER", {
-        candidateFilters = filters(),
-        initializeFrame = function(auraFrame)
-            auraFrame:SetSize(DISPLAY_WIDTH, DISPLAY_HEIGHT)
-            auraFrame:SetPoint("TOPLEFT", container, "TOPLEFT")
-            auraFrame:SetFrameLevel(container:GetFrameLevel() + 1)
-        auraFrame:SetClipsChildren(true)
-        local background = auraFrame:CreateTexture(nil, "BACKGROUND")
-        background:SetAllPoints(auraFrame)
-        background:SetTexture("Interface\\Buttons\\WHITE8X8")
-        background:SetVertexColor(1, 1, 1, 1)
-        local text = auraFrame:CreateFontString(nil, "ARTWORK")
-        local fontPath = GameFontNormal:GetFont()
-        text:SetFont(fontPath, DISPLAY_HEIGHT * 3, "")
-        text:SetPoint("CENTER", auraFrame, "CENTER", 0, 0)
-        text:SetJustifyH("CENTER")
-        text:SetJustifyV("MIDDLE")
-        text:SetShadowOffset(0, 0)
-        text:SetShadowColor(0, 0, 0, 0)
-        text:SetTextColor(1, 1, 1, 1)
-        local binding = C_DurationUtil.CreateDurationTextBinding()
-        binding:SetZeroDurationText("")
-        binding:SetExpiredText("█")
-        auraFrame:SetDurationText(text, {
-            binding = binding,
-            textFormat = { formatString = "█", components = {} },
-            textColor = { curve = remainingCurve, property = Enum.DurationTextBindingProperty.RemainingDuration },
-        })
-        end,
-    })
-    refresh()
-end
-
-local function apply()
+local function applySettings()
     local ids = {}
     local text = input:GetText():gsub("，", ",")
     if text:match("^%s*$") then
@@ -102,14 +103,14 @@ local function apply()
         config.auraIDs = ids
     end
     hint:SetText("多个 ID 匹配首个光环。")
-    if container then container:SetAuraSlotCandidateFilters("aura", filters()) end
+    if container then container:SetAuraSlotCandidateFilters("aura", buildCandidateFilters()) end
     refresh()
     input:ClearFocus()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
-C_Timer.After(0, initialize)
+C_Timer.After(0, initializeAuraSlot)
