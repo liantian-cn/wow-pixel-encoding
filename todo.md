@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 32 项，等待 40 项。
+已完成 33 项，等待 39 项。
 
 ## 已完成
 
@@ -36,6 +36,7 @@
 - [x] `wow-pixel-player-moving`
 - [x] `wow-pixel-spell-charges-statusbar`
 - [x] `wow-pixel-power-percent`
+- [x] `wow-pixel-spec-protection-holy-armaments`
 
 ## 等待
 
@@ -70,7 +71,6 @@
 - [ ] `wow-pixel-runes`
 - [ ] `wow-pixel-soul-shard-fragments`
 - [ ] `wow-pixel-spec-boiling-point`
-- [ ] `wow-pixel-spec-protection-holy-armaments`
 - [ ] `wow-pixel-spell-overlay`
 - [ ] `wow-pixel-spell-range`
 - [ ] `wow-pixel-spell-recharge-time`
