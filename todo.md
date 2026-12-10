@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 38 项，等待 34 项。
+已完成 39 项，等待 33 项。
 
 ## 已完成
 
@@ -42,6 +42,7 @@
 - [x] `wow-pixel-aura-stacks-statusbar-target`
 - [x] `wow-pixel-nameplate-range-count`
 - [x] `wow-pixel-aura-dispellable-player`
+- [x] `wow-pixel-aura-presence-player`
 
 ## 等待
 
@@ -51,7 +52,6 @@
 - [ ] `wow-pixel-aura-dispellable-target`
 - [ ] `wow-pixel-aura-presence-focus-harmful`
 - [ ] `wow-pixel-aura-presence-focus-helpful`
-- [ ] `wow-pixel-aura-presence-player`
 - [ ] `wow-pixel-aura-presence-target-harmful`
 - [ ] `wow-pixel-aura-presence-target-helpful`
 - [ ] `wow-pixel-aura-stacks-statusbar-focus`
