@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 41 项，等待 31 项。
+已完成 42 项，等待 30 项。
 
 ## 已完成
 
@@ -45,6 +45,7 @@
 - [x] `wow-pixel-aura-presence-player`
 - [x] `wow-pixel-nameplate-aura-count`
 - [x] `wow-pixel-item-cooldown`
+- [x] `wow-pixel-unit-can-attack`
 
 ## 等待
 
@@ -75,7 +76,6 @@
 - [ ] `wow-pixel-spell-overlay`
 - [ ] `wow-pixel-spell-range`
 - [ ] `wow-pixel-spell-recharge-time`
-- [ ] `wow-pixel-unit-can-attack`
 - [ ] `wow-pixel-unit-combat`
 - [ ] `wow-pixel-unit-enemy`
 - [ ] `wow-pixel-unit-exists`
