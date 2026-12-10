@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 63 项，等待 9 项。
+已完成 64 项，等待 8 项。
 
 ## 已完成
 
@@ -67,10 +67,10 @@
 - [x] `wow-pixel-player-self-target`
 - [x] `wow-pixel-player-vehicle`
 - [x] `wow-pixel-primary-power`
+- [x] `wow-pixel-runes`
 
 ## 等待
 
-- [ ] `wow-pixel-runes`
 - [ ] `wow-pixel-soul-shard-fragments`
 - [ ] `wow-pixel-spec-boiling-point`
 - [ ] `wow-pixel-spell-overlay`
