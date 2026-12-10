@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 31 项，等待 41 项。
+已完成 32 项，等待 40 项。
 
 ## 已完成
 
@@ -35,6 +35,7 @@
 - [x] `wow-pixel-spell-known`
 - [x] `wow-pixel-player-moving`
 - [x] `wow-pixel-spell-charges-statusbar`
+- [x] `wow-pixel-power-percent`
 
 ## 等待
 
@@ -65,7 +66,6 @@
 - [ ] `wow-pixel-player-empowering`
 - [ ] `wow-pixel-player-self-target`
 - [ ] `wow-pixel-player-vehicle`
-- [ ] `wow-pixel-power-percent`
 - [ ] `wow-pixel-primary-power`
 - [ ] `wow-pixel-runes`
 - [ ] `wow-pixel-soul-shard-fragments`
