@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 34 项，等待 38 项。
+已完成 35 项，等待 37 项。
 
 ## 已完成
 
@@ -38,6 +38,7 @@
 - [x] `wow-pixel-power-percent`
 - [x] `wow-pixel-spec-protection-holy-armaments`
 - [x] `wow-pixel-party-auras-helpful`
+- [x] `wow-pixel-spell-usable`
 
 ## 等待
 
@@ -74,7 +75,6 @@
 - [ ] `wow-pixel-spell-overlay`
 - [ ] `wow-pixel-spell-range`
 - [ ] `wow-pixel-spell-recharge-time`
-- [ ] `wow-pixel-spell-usable`
 - [ ] `wow-pixel-unit-can-attack`
 - [ ] `wow-pixel-unit-combat`
 - [ ] `wow-pixel-unit-enemy`

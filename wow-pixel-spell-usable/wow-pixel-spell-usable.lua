@@ -1,4 +1,5 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 0.1
 local TITLE = "技能可用性"
 local DB_KEY = "wow-pixel-spell-usable-db"
 -- 候选技能按角色保存，首次使用时为空。
@@ -12,6 +13,31 @@ swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
 swatch:SetVertexColor(0, 0, 0, 1)
 local BLACK = CreateColor(0, 0, 0, 1)
 local WHITE = CreateColor(1, 1, 1, 1)
+
+local status
+local selectedSpellID
+local function selectSpell()
+    selectedSpellID = nil
+    for _, id in ipairs(config.spellIDs) do
+        if C_SpellBook.IsSpellInSpellBook(id) then
+            selectedSpellID = id
+            break
+        end
+    end
+    if selectedSpellID then
+        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedSpellID) or "名称暂不可用"))
+    else
+        status:SetText(#config.spellIDs == 0 and "尚未设置技能" or "未学会列表中的技能")
+    end
+end
+local function refresh()
+    if not selectedSpellID then
+        swatch:SetVertexColor(BLACK:GetRGBA())
+        return
+    end
+    local isUsable = C_Spell.IsSpellUsable(selectedSpellID)
+    swatch:SetVertexColor(C_CurveUtil.EvaluateColorFromBoolean(isUsable, WHITE, BLACK):GetRGBA())
+end
 
 local function caption(y, text)
     local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -32,33 +58,10 @@ local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 3, -46)
 button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("设置")
-local status = caption(-76, "")
+status = caption(-76, "")
 local hint = caption(-147, "输入候选技能 ID。")
-local selectedID
-local function selectSpell()
-    selectedID = nil
-    for _, id in ipairs(config.spellIDs) do
-        if C_SpellBook.IsSpellInSpellBook(id) then
-            selectedID = id
-            break
-        end
-    end
-    if selectedID then
-        status:SetText("当前：" .. (C_Spell.GetSpellName(selectedID) or "名称暂不可用"))
-    else
-        status:SetText(#config.spellIDs == 0 and "尚未设置技能" or "未学会列表中的技能")
-    end
-end
-local function refresh()
-    if not selectedID then
-        swatch:SetVertexColor(BLACK:GetRGBA())
-        return
-    end
-    local value = C_Spell.IsSpellUsable(selectedID)
-    swatch:SetVertexColor(C_CurveUtil.EvaluateColorFromBoolean(value, WHITE, BLACK):GetRGBA())
-end
-local function configured() selectSpell(); refresh() end
-local function apply()
+
+local function applySettings()
     local ids = {}
     local text = input:GetText():gsub("，", ",")
     for item in text:gmatch("[^,]+") do
@@ -74,21 +77,25 @@ local function apply()
     end
     config.spellIDs = ids
     hint:SetText("设置已保存。")
-    configured()
+    selectSpell()
+    refresh()
     input:ClearFocus()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("SPELLS_CHANGED")
 frame:SetScript("OnEvent", function()
-    C_Timer.After(0, function() selectSpell(); refresh() end)
+    C_Timer.After(0, function()
+        selectSpell()
+        refresh()
+    end)
 end)
 local elapsedTime = -math.random()
 frame:SetScript("OnUpdate", function(_, elapsed)
     elapsedTime = elapsedTime + elapsed
-    if elapsedTime > 0.1 then
-        elapsedTime = elapsedTime - 0.1
+    if elapsedTime > UPDATE_INTERVAL then
+        elapsedTime = elapsedTime - UPDATE_INTERVAL
         refresh()
     end
 end)
