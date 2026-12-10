@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 57 项，等待 15 项。
+已完成 58 项，等待 14 项。
 
 ## 已完成
 
@@ -61,10 +61,10 @@
 - [x] `wow-pixel-encounter-state-id`
 - [x] `wow-pixel-item-usable-ready-id`
 - [x] `wow-pixel-keyboard-focus`
+- [x] `wow-pixel-party-absorb-valuebar-heal`
 
 ## 等待
 
-- [ ] `wow-pixel-party-absorb-valuebar-heal`
 - [ ] `wow-pixel-party-cast-target`
 - [ ] `wow-pixel-player-empowering`
 - [ ] `wow-pixel-player-self-target`
