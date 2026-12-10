@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 48 项，等待 24 项。
+已完成 49 项，等待 23 项。
 
 ## 已完成
 
@@ -52,10 +52,10 @@
 - [x] `wow-pixel-assisted-combat-icon`
 - [x] `wow-pixel-aura-big-defensive`
 - [x] `wow-pixel-aura-dispellable-target`
+- [x] `wow-pixel-aura-presence-focus-helpful`
 
 ## 等待
 
-- [ ] `wow-pixel-aura-presence-focus-helpful`
 - [ ] `wow-pixel-aura-presence-target-harmful`
 - [ ] `wow-pixel-aura-presence-target-helpful`
 - [ ] `wow-pixel-aura-stacks-statusbar-focus`
