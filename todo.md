@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 15 项，等待 57 项。
+已完成 16 项，等待 56 项。
 
 ## 已完成
 
@@ -19,6 +19,7 @@
 - [x] `wow-pixel-player-pet`
 - [x] `wow-pixel-aura-stacks-single-cell-focus`
 - [x] `wow-pixel-power-integer`
+- [x] `wow-pixel-item-usable-ready-slot`
 
 ## 等待
 
@@ -47,7 +48,6 @@
 - [ ] `wow-pixel-encounter-state-target`
 - [ ] `wow-pixel-item-cooldown`
 - [ ] `wow-pixel-item-usable-ready-id`
-- [ ] `wow-pixel-item-usable-ready-slot`
 - [ ] `wow-pixel-keyboard-focus`
 - [ ] `wow-pixel-nameplate-aura-count`
 - [ ] `wow-pixel-nameplate-range-count`
