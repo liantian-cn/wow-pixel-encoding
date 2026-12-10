@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 69 项，等待 3 项。
+已完成 70 项，等待 2 项。
 
 ## 已完成
 
@@ -73,9 +73,9 @@
 - [x] `wow-pixel-spell-overlay`
 - [x] `wow-pixel-spell-range`
 - [x] `wow-pixel-spell-recharge-time`
+- [x] `wow-pixel-unit-combat`
 
 ## 等待
 
-- [ ] `wow-pixel-unit-combat`
 - [ ] `wow-pixel-unit-enemy`
 - [ ] `wow-pixel-unit-exists`
