@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 24 项，等待 48 项。
+已完成 25 项，等待 47 项。
 
 ## 已完成
 
@@ -28,6 +28,7 @@
 - [x] `wow-pixel-aura-stacks-single-cell-player`
 - [x] `wow-pixel-unit-alive`
 - [x] `wow-pixel-encounter-state-target`
+- [x] `wow-pixel-spell-icon`
 
 ## 等待
 
@@ -69,7 +70,6 @@
 - [ ] `wow-pixel-spec-boiling-point`
 - [ ] `wow-pixel-spec-protection-holy-armaments`
 - [ ] `wow-pixel-spell-charges-statusbar`
-- [ ] `wow-pixel-spell-icon`
 - [ ] `wow-pixel-spell-known`
 - [ ] `wow-pixel-spell-overlay`
 - [ ] `wow-pixel-spell-range`

@@ -9,6 +9,20 @@ background:SetPoint("TOPLEFT", swatch)
 background:SetPoint("BOTTOMRIGHT", swatch)
 background:SetColorTexture(0, 0, 0, 1)
 
+local function refresh()
+    swatch:Hide()
+    if not config.spellID then return end
+    local texture = C_Spell.GetSpellTexture(config.spellID)
+    -- 静态技能的纹理可用普通条件判断。
+    if texture and swatch:SetTexture(texture) then
+        swatch:Show()
+    end
+end
+local function requestSpellData()
+    if config.spellID then C_Spell.RequestLoadSpellData(config.spellID) end
+    refresh()
+end
+
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -4)
 label:SetText("技能 ID")
@@ -27,17 +41,7 @@ status:SetPoint("TOPLEFT", 4, -76)
 status:SetWidth(settings:GetWidth() - 8)
 status:SetJustifyH("LEFT")
 
-local function render()
-    swatch:Hide()
-    if not config.spellID then return end
-    local texture = C_Spell.GetSpellTexture(config.spellID)
-    if texture and swatch:SetTexture(texture) then swatch:Show() end
-end
-local function request()
-    if config.spellID then C_Spell.RequestLoadSpellData(config.spellID) end
-    render()
-end
-local function apply()
+local function applySettings()
     local digits = input:GetText():match("^%s*(%d+)%s*$")
     local id = digits and tonumber(digits)
     if not id or id < 1 or id > 2147483647 then
@@ -46,14 +50,16 @@ local function apply()
     end
     config.spellID = id
     status:SetText("当前技能 ID：" .. id)
-    request()
+    requestSpellData()
     input:ClearFocus()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 frame:RegisterEvent("SPELL_DATA_LOAD_RESULT")
 frame:SetScript("OnEvent", function(_, _, spellID, success)
-    if success and spellID == config.spellID then C_Timer.After(0, render) end
+    if success and spellID == config.spellID then
+        C_Timer.After(0, refresh)
+    end
 end)
 status:SetText(config.spellID and ("当前技能 ID：" .. config.spellID) or "尚未设置技能")
-C_Timer.After(0, request)
+C_Timer.After(0, requestSpellData)
