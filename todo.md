@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 53 项，等待 19 项。
+已完成 54 项，等待 18 项。
 
 ## 已完成
 
@@ -57,10 +57,10 @@
 - [x] `wow-pixel-aura-presence-target-helpful`
 - [x] `wow-pixel-aura-stacks-statusbar-focus`
 - [x] `wow-pixel-cast-time`
+- [x] `wow-pixel-encounter-state-cast-time`
 
 ## 等待
 
-- [ ] `wow-pixel-encounter-state-cast-time`
 - [ ] `wow-pixel-encounter-state-id`
 - [ ] `wow-pixel-item-usable-ready-id`
 - [ ] `wow-pixel-keyboard-focus`
