@@ -13,6 +13,20 @@ swatch:SetVertexColor(0, 0, 0, 1)
 local BLACK = CreateColor(0, 0, 0, 1)
 local WHITE = CreateColor(1, 1, 1, 1)
 
+local status
+
+local function refresh()
+    for _, candidateSpellID in ipairs(config.spellIDs) do
+        if C_SpellBook.IsSpellKnown(candidateSpellID) or C_SpellBook.IsSpellInSpellBook(candidateSpellID) then
+            status:SetText("至少一个候选技能已知")
+            swatch:SetVertexColor(C_CurveUtil.EvaluateColorFromBoolean(true, WHITE, BLACK):GetRGBA())
+            return
+        end
+    end
+    status:SetText(#config.spellIDs == 0 and "尚未设置技能" or "候选技能均未知")
+    swatch:SetVertexColor(C_CurveUtil.EvaluateColorFromBoolean(false, WHITE, BLACK):GetRGBA())
+end
+
 local function caption(y, text)
     local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("TOPLEFT", 4, y)
@@ -32,21 +46,10 @@ local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 3, -46)
 button:SetSize(settings:GetWidth() - 6, 20)
 button:SetText("设置")
-local status = caption(-76, "")
+status = caption(-76, "")
 local hint = caption(-147, "输入候选技能 ID。")
-local function refresh()
-    for _, id in ipairs(config.spellIDs) do
-        if C_SpellBook.IsSpellKnown(id) or C_SpellBook.IsSpellInSpellBook(id) then
-            status:SetText("至少一个候选技能已知")
-            swatch:SetVertexColor(C_CurveUtil.EvaluateColorFromBoolean(true, WHITE, BLACK):GetRGBA())
-            return
-        end
-    end
-    status:SetText(#config.spellIDs == 0 and "尚未设置技能" or "候选技能均未知")
-    swatch:SetVertexColor(C_CurveUtil.EvaluateColorFromBoolean(false, WHITE, BLACK):GetRGBA())
-end
-local function configured() refresh() end
-local function apply()
+
+local function applySettings()
     local ids = {}
     local text = input:GetText():gsub("，", ",")
     for item in text:gmatch("[^,]+") do
@@ -62,11 +65,11 @@ local function apply()
     end
     config.spellIDs = ids
     hint:SetText("设置已保存。")
-    configured()
+    refresh()
     input:ClearFocus()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("SPELLS_CHANGED")
 frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)

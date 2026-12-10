@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 28 项，等待 44 项。
+已完成 29 项，等待 43 项。
 
 ## 已完成
 
@@ -32,6 +32,7 @@
 - [x] `wow-pixel-cast-icon`
 - [x] `wow-pixel-aura-dispellable-focus`
 - [x] `wow-pixel-party-absorb-valuebar-damage`
+- [x] `wow-pixel-spell-known`
 
 ## 等待
 
@@ -70,7 +71,6 @@
 - [ ] `wow-pixel-spec-boiling-point`
 - [ ] `wow-pixel-spec-protection-holy-armaments`
 - [ ] `wow-pixel-spell-charges-statusbar`
-- [ ] `wow-pixel-spell-known`
 - [ ] `wow-pixel-spell-overlay`
 - [ ] `wow-pixel-spell-range`
 - [ ] `wow-pixel-spell-recharge-time`
