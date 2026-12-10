@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 42 项，等待 30 项。
+已完成 43 项，等待 29 项。
 
 ## 已完成
 
@@ -46,6 +46,7 @@
 - [x] `wow-pixel-nameplate-aura-count`
 - [x] `wow-pixel-item-cooldown`
 - [x] `wow-pixel-unit-can-attack`
+- [x] `wow-pixel-aura-presence-focus-harmful`
 
 ## 等待
 
@@ -53,7 +54,6 @@
 - [ ] `wow-pixel-assisted-combat-icon`
 - [ ] `wow-pixel-aura-big-defensive`
 - [ ] `wow-pixel-aura-dispellable-target`
-- [ ] `wow-pixel-aura-presence-focus-harmful`
 - [ ] `wow-pixel-aura-presence-focus-helpful`
 - [ ] `wow-pixel-aura-presence-target-harmful`
 - [ ] `wow-pixel-aura-presence-target-helpful`
