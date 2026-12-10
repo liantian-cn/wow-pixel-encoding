@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 43 项，等待 29 项。
+已完成 44 项，等待 28 项。
 
 ## 已完成
 
@@ -47,6 +47,7 @@
 - [x] `wow-pixel-item-cooldown`
 - [x] `wow-pixel-unit-can-attack`
 - [x] `wow-pixel-aura-presence-focus-harmful`
+- [x] `wow-pixel-party-auras-dispellable`
 
 ## 等待
 
@@ -64,7 +65,6 @@
 - [ ] `wow-pixel-item-usable-ready-id`
 - [ ] `wow-pixel-keyboard-focus`
 - [ ] `wow-pixel-party-absorb-valuebar-heal`
-- [ ] `wow-pixel-party-auras-dispellable`
 - [ ] `wow-pixel-party-cast-target`
 - [ ] `wow-pixel-player-empowering`
 - [ ] `wow-pixel-player-self-target`
