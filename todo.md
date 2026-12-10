@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 36 项，等待 36 项。
+已完成 37 项，等待 35 项。
 
 ## 已完成
 
@@ -40,6 +40,7 @@
 - [x] `wow-pixel-party-auras-helpful`
 - [x] `wow-pixel-spell-usable`
 - [x] `wow-pixel-aura-stacks-statusbar-target`
+- [x] `wow-pixel-nameplate-range-count`
 
 ## 等待
 
@@ -61,7 +62,6 @@
 - [ ] `wow-pixel-item-usable-ready-id`
 - [ ] `wow-pixel-keyboard-focus`
 - [ ] `wow-pixel-nameplate-aura-count`
-- [ ] `wow-pixel-nameplate-range-count`
 - [ ] `wow-pixel-party-absorb-valuebar-heal`
 - [ ] `wow-pixel-party-auras-dispellable`
 - [ ] `wow-pixel-party-cast-target`

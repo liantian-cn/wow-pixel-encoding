@@ -1,8 +1,31 @@
 local _, ns = ...
+local UPDATE_INTERVAL = 1
 WowPixelNameplateRangeCountDB = WowPixelNameplateRangeCountDB or {}
 local config = WowPixelNameplateRangeCountDB
 local frame, settings, swatch = ns.CreatePixelFrame("射程内敌人数量")
 swatch:SetTexture("Interface\\Buttons\\WHITE8X8")
+
+local NAMEPLATE_LIMIT = 40
+
+local function refresh()
+    local count = 0
+    if config.spellID and C_Spell.DoesSpellExist(config.spellID) then
+        for nameplateIndex = 1, NAMEPLATE_LIMIT do
+            local unit = "nameplate" .. nameplateIndex
+            if UnitExists(unit) and UnitCanAttack("player", unit) and not UnitIsDeadOrGhost(unit)
+                and (not config.combatOnly or UnitAffectingCombat(unit)) then
+                local inRange = C_Spell.IsSpellInRange(config.spellID, unit)
+                -- 只计入可确认在射程内的单位。
+                if not issecretvalue(inRange) and inRange == true then
+                    count = count + 1
+                end
+            end
+        end
+    end
+    local gray = count / NAMEPLATE_LIMIT
+    swatch:SetVertexColor(gray, gray, gray, 1)
+end
+
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -4)
 label:SetText("射程技能 ID")
@@ -21,38 +44,30 @@ check:SetChecked(config.combatOnly == true)
 local checkLabel = check:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 checkLabel:SetPoint("LEFT", check, "RIGHT")
 checkLabel:SetText("仅战斗中的敌人")
-local function update()
-    local count = 0
-    if config.spellID and C_Spell.DoesSpellExist(config.spellID) then
-        for index = 1, 40 do
-            local unit = "nameplate" .. index
-            if UnitExists(unit) and UnitCanAttack("player", unit) and not UnitIsDeadOrGhost(unit)
-                and (not config.combatOnly or UnitAffectingCombat(unit)) then
-                local inRange = C_Spell.IsSpellInRange(config.spellID, unit)
-                if not issecretvalue(inRange) and inRange == true then count = count + 1 end
-            end
-        end
-    end
-    local value = count / 40
-    swatch:SetVertexColor(value, value, value, 1)
-end
-local function apply()
+
+local function applySettings()
     local text = input:GetText():match("^%s*(.-)%s*$")
     local id = text:match("^%d+$") and tonumber(text)
     if text ~= "" and (not id or id < 1 or id > 2147483647) then error("请输入有效技能 ID") end
     config.spellID = id
     input:ClearFocus()
-    update()
+    refresh()
 end
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-check:SetScript("OnClick", function(self) config.combatOnly = self:GetChecked() == true; update() end)
-for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED" }) do frame:RegisterEvent(event) end
-frame:SetScript("OnEvent", function() C_Timer.After(0, update) end)
-local elapsed = -math.random()
-frame:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed > 1 then elapsed = elapsed - 1; update() end
+check:SetScript("OnClick", function(self)
+    config.combatOnly = self:GetChecked() == true
+    refresh()
 end)
-update()
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED" }) do frame:RegisterEvent(event) end
+frame:SetScript("OnEvent", function() C_Timer.After(0, refresh) end)
+local elapsedTime = -math.random()
+frame:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTime = elapsedTime + elapsed
+    if elapsedTime > UPDATE_INTERVAL then
+        elapsedTime = elapsedTime - UPDATE_INTERVAL
+        refresh()
+    end
+end)
+refresh()
