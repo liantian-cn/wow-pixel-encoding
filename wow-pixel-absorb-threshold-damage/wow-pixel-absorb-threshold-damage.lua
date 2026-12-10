@@ -1,10 +1,17 @@
 local _, ns = ...
 WowPixelAbsorbThresholdDamageDB = WowPixelAbsorbThresholdDamageDB or { threshold = 500000 }
 local config = WowPixelAbsorbThresholdDamageDB
-local frame, settings, canvas = ns.CreatePixelFrame("玩家伤害吸收阈值")
-local bar = CreateFrame("StatusBar", nil, canvas)
-bar:SetAllPoints(canvas)
+local frame, settings, swatch = ns.CreatePixelFrame("玩家伤害吸收阈值")
+local bar = CreateFrame("StatusBar", nil, swatch)
+bar:SetAllPoints(swatch)
 bar:SetColorFill(1, 1, 1, 1)
+
+local function refresh()
+    -- 状态条将阈值以下钳到空，达到下一个整数时填满。
+    bar:SetMinMaxValues(config.threshold, config.threshold + 1)
+    bar:SetValue(UnitGetTotalAbsorbs("player"))
+end
+
 local label = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 label:SetPoint("TOPLEFT", 4, -8)
 label:SetText("阈值（非负整数）")
@@ -15,11 +22,7 @@ input:SetAutoFocus(false)
 input:SetText(tostring(config.threshold))
 local status = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 status:SetPoint("TOPLEFT", 4, -80)
-local function refresh()
-    bar:SetMinMaxValues(config.threshold, config.threshold + 1)
-    bar:SetValue(UnitGetTotalAbsorbs("player"))
-end
-local function apply()
+local function applySettings()
     local text = input:GetText()
     local value = text:match("^%s*(%d+)%s*$")
     value = value and tonumber(value)
@@ -37,8 +40,8 @@ local button = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
 button:SetPoint("TOPLEFT", 4, -52)
 button:SetSize(180, 22)
 button:SetText("设置")
-button:SetScript("OnClick", apply)
-input:SetScript("OnEnterPressed", apply)
+button:SetScript("OnClick", applySettings)
+input:SetScript("OnEnterPressed", applySettings)
 input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterUnitEvent("UNIT_ABSORB_AMOUNT_CHANGED", "player")

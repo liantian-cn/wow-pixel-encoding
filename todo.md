@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 10 项，等待 62 项。
+已完成 11 项，等待 61 项。
 
 ## 已完成
 
@@ -14,10 +14,10 @@
 - [x] `wow-pixel-player-role`
 - [x] `wow-pixel-player-targeting-spell`
 - [x] `wow-pixel-player-group`
+- [x] `wow-pixel-absorb-threshold-damage`
 
 ## 等待
 
-- [ ] `wow-pixel-absorb-threshold-damage`
 - [ ] `wow-pixel-absorb-threshold-heal`
 - [ ] `wow-pixel-assisted-combat-icon`
 - [ ] `wow-pixel-aura-big-defensive`
