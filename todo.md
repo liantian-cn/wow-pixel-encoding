@@ -1,6 +1,6 @@
 # 业务逻辑可读性整理待办
 
-已完成 67 项，等待 5 项。
+已完成 68 项，等待 4 项。
 
 ## 已完成
 
@@ -71,10 +71,10 @@
 - [x] `wow-pixel-soul-shard-fragments`
 - [x] `wow-pixel-spec-boiling-point`
 - [x] `wow-pixel-spell-overlay`
+- [x] `wow-pixel-spell-range`
 
 ## 等待
 
-- [ ] `wow-pixel-spell-range`
 - [ ] `wow-pixel-spell-recharge-time`
 - [ ] `wow-pixel-unit-combat`
 - [ ] `wow-pixel-unit-enemy`
